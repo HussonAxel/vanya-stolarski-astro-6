@@ -18,7 +18,7 @@ import {
             <span class="inline-flex rounded-full border border-[#FFFAFA]/10 bg-[#FFFAFA] px-4 py-2 font-sans text-[10px] font-bold tracking-[0.25em] text-[#3d3834] uppercase">
               Galerie editoriale
             </span>
-            <h1 class="max-w-4xl font-serif text-5xl leading-none md:text-7xl">
+            <h1 class="max-w-4xl font-serif text-5xl leading-none text-balance md:text-7xl">
               Une galerie plus brute, plus collection, plus proche d'un mur d'atelier vivant.
             </h1>
             <p class="max-w-2xl font-sans text-base leading-relaxed text-[#FFFAFA] md:text-lg">
@@ -99,7 +99,7 @@ import {
               galleryItems.map((item) => (
                 <button
                   type="button"
-                  class="gallery-item gallery-card fade-up group relative mb-4 block w-full break-inside-avoid overflow-hidden rounded-[1.35rem] border border-[#3d3834]/8 bg-[#FFFAFA] shadow-[0_24px_80px_-52px_rgba(61,56,52,0.45)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_30px_90px_-52px_rgba(61,56,52,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3a4d45]"
+                  class="gallery-item gallery-card fade-up group relative mb-4 block w-full break-inside-avoid overflow-hidden rounded-[1.35rem] border border-[#3d3834]/8 bg-[#FFFAFA] shadow-[0_24px_80px_-52px_rgba(61,56,52,0.45)] transition-all duration-300 hover:shadow-[0_30px_90px_-52px_rgba(61,56,52,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3a4d45]"
                   data-book={item.bookKey}
                   data-artist={item.artist}
                   data-gallery-trigger
@@ -142,7 +142,7 @@ import {
         <button
           type="button"
           id="gallery-modal-close"
-          class="absolute top-4 right-4 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#3d3834]/10 bg-[#FFFAFA]/92 font-sans text-xs font-bold tracking-[0.2em] text-[#3d3834] uppercase shadow-[0_10px_30px_-24px_rgba(61,56,52,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#3a4d45]/30 hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
+          class="absolute top-4 right-4 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#3d3834]/10 bg-[#FFFAFA]/92 font-sans text-xs font-bold tracking-[0.2em] text-[#3d3834] uppercase shadow-[0_10px_30px_-24px_rgba(61,56,52,0.55)] transition-all duration-300 hover:border-[#3a4d45]/30 hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
           aria-label="Fermer la popup"
         >
           X
@@ -171,7 +171,7 @@ import {
                   </span>
                 </div>
                 <div>
-                  <h2 id="gallery-modal-title" class="font-serif text-3xl leading-none md:text-4xl"></h2>
+                  <h2 id="gallery-modal-title" class="font-serif text-3xl leading-none text-balance md:text-4xl"></h2>
                   <p id="gallery-modal-description" class="mt-4 font-sans text-sm leading-relaxed text-[#3d3834]/78 md:text-base"></p>
                 </div>
               </div>
@@ -207,7 +207,7 @@ import {
               <a
                 id="gallery-modal-link"
                 href="#"
-                class="inline-flex items-center gap-3 rounded-full bg-[#3d3834] px-6 py-4 font-sans text-[11px] font-bold tracking-[0.24em] text-[#FFFAFA] uppercase transition-all duration-300 hover:-translate-y-1 hover:bg-[#3a4d45]"
+                class="inline-flex items-center gap-3 rounded-full bg-[#3d3834] px-6 py-4 font-sans text-[11px] font-bold tracking-[0.24em] text-[#FFFAFA] uppercase transition-all duration-300 hover:bg-[#3a4d45]"
               >
                 Voir le roman
               </a>

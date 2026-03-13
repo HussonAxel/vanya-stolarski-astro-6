@@ -185,7 +185,7 @@ const getServiceGalleryCardWidth = (src: string) => {
             >
               Tarifs
             </span>
-            <h1 class="max-w-5xl font-serif text-5xl leading-none md:text-7xl">
+            <h1 class="max-w-5xl font-serif text-5xl leading-none text-balance md:text-7xl">
               Voici les tarifs de mes services pour enrichir, habiller et donner
               plus de présence à un univers de livre.
             </h1>
@@ -200,13 +200,13 @@ const getServiceGalleryCardWidth = (src: string) => {
             <div class="flex flex-wrap gap-3 pt-2">
               <a
                 href="#services"
-                class="inline-flex items-center gap-3 rounded-full bg-[#3a4d45] px-7 py-4 font-sans text-[11px] font-bold tracking-[0.25em] text-[#FFFAFA] uppercase transition-all duration-300 hover:-translate-y-1 hover:bg-[#FFFAFA] hover:text-[#3d3834]"
+                class="inline-flex items-center gap-3 rounded-full bg-[#3a4d45] px-7 py-4 font-sans text-[11px] font-bold tracking-[0.25em] text-[#FFFAFA] uppercase transition-all duration-300 hover:bg-[#FFFAFA] hover:text-[#3d3834]"
               >
                 Voir les tarifs
               </a>
               <a
                 href={`mailto:${contact.email}`}
-                class="inline-flex items-center gap-3 rounded-full border border-[#FFFAFA]/12 bg-[#FFFAFA] px-7 py-4 font-sans text-[11px] font-bold tracking-[0.25em] text-[#3d3834] uppercase transition-all duration-300 hover:-translate-y-1 hover:border-[#3a4d45]/40 hover:bg-[#FFFAFA]"
+                class="inline-flex items-center gap-3 rounded-full border border-[#FFFAFA]/12 bg-[#FFFAFA] px-7 py-4 font-sans text-[11px] font-bold tracking-[0.25em] text-[#3d3834] uppercase transition-all duration-300 hover:border-[#3a4d45]/40 hover:bg-[#FFFAFA]"
               >
                 Demander un devis
               </a>
@@ -291,7 +291,7 @@ const getServiceGalleryCardWidth = (src: string) => {
           >
             Services
           </p>
-          <h2 class="font-serif text-4xl leading-none md:text-6xl">
+          <h2 class="font-serif text-4xl leading-none text-balance md:text-6xl">
             Des prestations pensées pour donner plus de matière, plus de
             finition et plus de désir à l'objet livre.
           </h2>
@@ -314,7 +314,7 @@ const getServiceGalleryCardWidth = (src: string) => {
                     <p class="font-sans text-[10px] font-bold tracking-[0.34em] text-[#3a4d45] uppercase">
                       {service.eyebrow}
                     </p>
-                    <h3 class="font-serif text-3xl leading-[0.95] text-[#3d3834] md:text-[2.6rem]">
+                    <h3 class="font-serif text-3xl leading-[0.95] text-[#3d3834] text-balance md:text-[2.6rem]">
                       {service.name}
                     </h3>
                   </div>
@@ -327,7 +327,7 @@ const getServiceGalleryCardWidth = (src: string) => {
                     </span>
                     <a
                       href={`mailto:${contact.email}`}
-                      class="inline-flex items-center gap-2 rounded-full border border-[#3d3834]/10 bg-[#FFFAFA] px-4 py-2 font-sans text-[10px] font-bold tracking-[0.2em] text-[#3d3834] uppercase transition-all duration-300 hover:-translate-y-0.5 hover:border-[#3a4d45]/35 hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
+                      class="inline-flex items-center gap-2 rounded-full border border-[#3d3834]/10 bg-[#FFFAFA] px-4 py-2 font-sans text-[10px] font-bold tracking-[0.2em] text-[#3d3834] uppercase transition-all duration-300 hover:border-[#3a4d45]/35 hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
                     >
                       Demander un devis
                     </a>
@@ -517,7 +517,7 @@ const getServiceGalleryCardWidth = (src: string) => {
                   <span id="service-gallery-modal-price" class="inline-flex rounded-full border border-[#3d3834]/10 bg-[#fffaf8] px-3 py-1.5 font-sans text-[9px] font-bold tracking-[0.22em] text-[#3d3834]/70 uppercase"></span>
                 </div>
                 <div>
-                  <h2 id="service-gallery-modal-title" class="font-serif text-3xl leading-none text-[#3d3834] md:text-4xl"></h2>
+                  <h2 id="service-gallery-modal-title" class="font-serif text-3xl leading-none text-[#3d3834] text-balance md:text-4xl"></h2>
                   <p id="service-gallery-modal-service" class="mt-3 font-sans text-sm font-bold tracking-[0.2em] text-[#3d3834]/56 uppercase"></p>
                   <p id="service-gallery-modal-description" class="mt-4 font-sans text-sm leading-relaxed text-[#3d3834]/78 md:text-base"></p>
                 </div>
@@ -570,7 +570,7 @@ const getServiceGalleryCardWidth = (src: string) => {
           >
             Comment ça se passe
           </p>
-          <h2 class="mt-5 font-serif text-4xl leading-none md:text-5xl">
+          <h2 class="mt-5 font-serif text-4xl leading-none text-balance md:text-5xl">
             Une base claire pour discuter du besoin, du rendu et du bon niveau
             de personnalisation.
           </h2>
@@ -610,7 +610,7 @@ const getServiceGalleryCardWidth = (src: string) => {
                 <p class="font-sans text-[10px] font-bold tracking-[0.28em] text-[#3a4d45] uppercase">
                   Repère
                 </p>
-                <h3 class="mt-4 font-serif text-3xl leading-none text-[#3d3834]">
+                <h3 class="mt-4 font-serif text-3xl leading-none text-[#3d3834] text-balance">
                   {item.title}
                 </h3>
                 <p class="mt-4 font-sans text-base leading-relaxed text-[#3d3834]/78">
@@ -636,7 +636,7 @@ const getServiceGalleryCardWidth = (src: string) => {
               >
                 Demande personnalisée
               </p>
-              <h2 class="mt-4 font-serif text-4xl leading-none md:text-5xl">
+              <h2 class="mt-4 font-serif text-4xl leading-none text-balance md:text-5xl">
                 Pour toute demande personnalisée ou pour un devis, écris-moi
                 directement.
               </h2>
@@ -659,7 +659,7 @@ const getServiceGalleryCardWidth = (src: string) => {
                 href={contact.instagramUrl}
                 target="_blank"
                 rel="noreferrer"
-                class="inline-flex items-center gap-3 rounded-full border border-[#FFFAFA]/12 bg-[#FFFAFA] px-7 py-4 font-sans text-[11px] font-bold tracking-[0.25em] text-[#3d3834] uppercase transition-all duration-300 hover:-translate-y-1 hover:bg-[#FFFAFA]"
+                class="inline-flex items-center gap-3 rounded-full border border-[#FFFAFA]/12 bg-[#FFFAFA] px-7 py-4 font-sans text-[11px] font-bold tracking-[0.25em] text-[#3d3834] uppercase transition-all duration-300 hover:bg-[#FFFAFA]"
               >
                 Ouvrir Instagram
               </a>

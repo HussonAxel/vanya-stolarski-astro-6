@@ -176,7 +176,10 @@ export const bindLightboxes = () => {
     };
 
     const openFor = (trigger: HTMLElement) => {
-      activeTriggers = getVisibleTriggers();
+      const group = trigger.closest("[data-lightbox-group]");
+      activeTriggers = group
+        ? Array.from(group.querySelectorAll<HTMLElement>(`[data-lightbox-trigger="${id}"]`))
+        : getVisibleTriggers();
       const index = activeTriggers.indexOf(trigger);
       if (index === -1) return;
 
@@ -221,7 +224,13 @@ export const bindLightboxes = () => {
 
     dialog.addEventListener("close", () => {
       if (lastTrigger?.isConnected) {
-        lastTrigger.focus();
+        const selected = activeTriggers[currentIndex];
+        if (selected && lastTrigger.closest("[data-lightbox-group]")) {
+          selected.dispatchEvent(new Event("lightbox-select"));
+          selected.focus({ preventScroll: true });
+        } else {
+          lastTrigger.focus();
+        }
       }
     });
   });

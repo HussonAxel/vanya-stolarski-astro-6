@@ -31,11 +31,11 @@ const galleryId = `book-media-${Math.random().toString(36).slice(2, 10)}`;
 const slides = items.length > 0 ? items : [];
 const hasMultiple = slides.length > 1;
 const isCard = mode === "card";
-const frameRatio = isCard ? 4.8 / 4 : 4.9 / 4;
+
 ---
 
 <div
-  class:list={["book-media-gallery", isCard ? "space-y-2" : "space-y-4"]}
+  class:list={["book-media-gallery", isCard ? "space-y-2" : "mx-auto w-full max-w-[450px] space-y-4"]}
   id={galleryId}
   data-gallery
   data-count={slides.length}
@@ -58,7 +58,7 @@ const frameRatio = isCard ? 4.8 / 4 : 4.9 / 4;
       {
         slides.map((item, index) => {
           const dimensions = getImageDimensions(item.src, item);
-          const contain = shouldContainCover(dimensions, frameRatio);
+          const contain = isCard && shouldContainCover(dimensions, 4.8 / 4);
 
           return (
             <figure
@@ -82,12 +82,8 @@ const frameRatio = isCard ? 4.8 / 4 : 4.9 / 4;
                 class:list={[
                   isCard
                     ? "h-full w-full transition-transform duration-700 group-hover:scale-[1.03]"
-                    : "aspect-[4/4.9] w-full",
-                  contain
-                    ? isCard
-                      ? "bg-paper-soft p-3 object-contain"
-                      : "bg-paper-soft p-4 object-contain"
-                    : "object-cover",
+                    : "aspect-[4/4.9] max-h-[65dvh] w-full object-contain",
+                  isCard && (contain ? "bg-paper-soft p-3 object-contain" : "object-cover"),
                 ]}
               />
             </figure>

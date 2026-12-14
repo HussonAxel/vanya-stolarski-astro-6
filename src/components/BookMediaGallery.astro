@@ -1,0 +1,289 @@
+---
+import { Image } from "astro:assets";
+import type { BookGalleryItem } from "../data/books";
+import { getImageDimensions, shouldContainCover } from "../lib/image-dimensions";
+import Badge from "./ui/Badge.astro";
+import Icon from "./ui/Icon.astro";
+
+interface Props {
+  items: BookGalleryItem[];
+  title?: string;
+  mode?: "detail" | "card";
+  href?: string;
+  linkLabel?: string;
+  sizes?: string;
+  eagerFirst?: boolean;
+}
+
+const {
+  items,
+  title = "Galerie du livre",
+  mode = "detail",
+  href,
+  linkLabel = title,
+  sizes = mode === "card"
+    ? "(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
+    : "(min-width: 640px) 28rem, calc(100vw - 5rem)",
+  eagerFirst = mode === "detail",
+} = Astro.props;
+
+const galleryId = `book-media-${Math.random().toString(36).slice(2, 10)}`;
+const slides = items.length > 0 ? items : [];
+const hasMultiple = slides.length > 1;
+const isCard = mode === "card";
+const frameRatio = isCard ? 4.8 / 4 : 4.9 / 4;
+---
+
+<div
+  class:list={["book-media-gallery", isCard ? "space-y-2" : "space-y-4"]}
+  id={galleryId}
+  data-gallery
+  data-count={slides.length}
+  aria-label={title}
+>
+  <div
+    class:list={[
+      isCard
+        ? "relative aspect-[4/4.8] overflow-hidden rounded-lg bg-paper-soft shadow-[0_10px_25px_-18px_rgba(61,56,52,0.55)]"
+        : "rounded-lg border border-ink/14 bg-paper p-2.5 shadow-[0_32px_90px_-60px_rgba(61,56,52,0.45)]",
+    ]}
+  >
+    <div
+      class:list={[
+        "relative overflow-hidden",
+        isCard ? "h-full w-full" : "rounded-md bg-paper-soft",
+      ]}
+      data-gallery-stage
+    >
+      {
+        slides.map((item, index) => {
+          const dimensions = getImageDimensions(item.src, item);
+          const contain = shouldContainCover(dimensions, frameRatio);
+
+          return (
+            <figure
+              class:list={[
+                isCard ? "h-full w-full" : "",
+                index === 0 ? "block" : "hidden",
+              ]}
+              data-slide
+              data-index={index}
+              data-slide-label={item.label ?? `Vue ${index + 1}`}
+            >
+              <Image
+                src={item.src}
+                alt={item.alt}
+                width={dimensions.width}
+                height={dimensions.height}
+                loading={eagerFirst && index === 0 ? "eager" : "lazy"}
+                fetchpriority={eagerFirst && index === 0 ? "high" : undefined}
+                decoding="async"
+                sizes={sizes}
+                class:list={[
+                  isCard
+                    ? "h-full w-full transition-transform duration-700 group-hover:scale-[1.03]"
+                    : "aspect-[4/4.9] w-full",
+                  contain
+                    ? isCard
+                      ? "bg-paper-soft p-3 object-contain"
+                      : "bg-paper-soft p-4 object-contain"
+                    : "object-cover",
+                ]}
+              />
+            </figure>
+          );
+        })
+      }
+
+      {
+        href && (
+          <a
+            href={href}
+            aria-label={linkLabel}
+            class="absolute inset-0 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-forest"
+          />
+        )
+      }
+
+      <slot name="overlay" />
+
+      {
+        hasMultiple && (
+          <>
+            <div
+              class:list={[
+                "pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between",
+                isCard ? "p-3" : "p-3",
+              ]}
+            >
+              <Badge variant="overlay-light" size="sm" data-counter>
+                1 / {slides.length}
+              </Badge>
+              {isCard && (
+                <Badge variant="overlay-dark" size="sm" data-label>
+                  {slides[0]?.label ?? "Vue 1"}
+                </Badge>
+              )}
+            </div>
+
+            <div class="pointer-events-none absolute inset-x-0 inset-y-0 z-20 flex items-center justify-between px-3">
+              <button
+                type="button"
+                data-prev
+                aria-label="Image précédente"
+                class:list={[
+                  "pointer-events-auto inline-flex cursor-pointer items-center justify-center rounded-md backdrop-blur-sm transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest",
+                  isCard
+                    ? "h-9 w-9 bg-paper-warm/92 text-ink shadow-[0_10px_25px_-18px_rgba(61,56,52,0.55)] hover:scale-[1.05] hover:bg-forest hover:text-paper"
+                    : "h-10 w-10 border border-paper/16 bg-ink/28 text-paper hover:border-paper/28 hover:bg-paper-warm/92 hover:text-ink",
+                ]}
+              >
+                <Icon name="chevron-left" size={isCard ? 16 : 18} />
+              </button>
+              <button
+                type="button"
+                data-next
+                aria-label="Image suivante"
+                class:list={[
+                  "pointer-events-auto inline-flex cursor-pointer items-center justify-center rounded-md backdrop-blur-sm transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest",
+                  isCard
+                    ? "h-9 w-9 bg-paper-warm/92 text-ink shadow-[0_10px_25px_-18px_rgba(61,56,52,0.55)] hover:scale-[1.05] hover:bg-forest hover:text-paper"
+                    : "h-10 w-10 border border-paper/16 bg-ink/28 text-paper hover:border-paper/28 hover:bg-paper-warm/92 hover:text-ink",
+                ]}
+              >
+                <Icon name="chevron-right" size={isCard ? 16 : 18} />
+              </button>
+            </div>
+          </>
+        )
+      }
+    </div>
+  </div>
+
+  {
+    !isCard && hasMultiple && (
+      <div class="rounded-lg border border-ink/14 bg-paper p-3 shadow-[0_20px_60px_-48px_rgba(61,56,52,0.35)]">
+        <div class="space-y-2.5">
+          <p class="font-sans text-[10px] font-bold tracking-[0.24em] text-ink/72 uppercase">
+            Choisir une édition
+          </p>
+          <div class="flex flex-wrap gap-2.5" role="tablist" aria-label={`${title} éditions`}>
+            {
+              slides.map((item, index) => (
+                <button
+                  type="button"
+                  class:list={[
+                    "inline-flex cursor-pointer items-center gap-2.5 rounded-md border px-4 py-2.5 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2",
+                    index === 0
+                      ? "border-forest/22 bg-forest text-paper"
+                      : "border-ink/14 bg-paper-warm text-ink/72 hover:border-forest/40 hover:bg-paper-soft",
+                  ]}
+                  data-thumb
+                  data-index={index}
+                  aria-label={`Afficher ${item.label ?? `image ${index + 1}`}`}
+                  aria-selected={index === 0 ? "true" : "false"}
+                  role="tab"
+                >
+                  <span class="inline-flex h-2 w-2 rounded-full bg-current opacity-60"></span>
+                  <span class="font-sans text-[10px] font-bold tracking-[0.18em] uppercase" data-thumb-label>
+                    {item.label ?? `Vue ${index + 1}`}
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-gallery]").forEach((galleryRoot) => {
+    if (galleryRoot.dataset.bound === "true") return;
+    galleryRoot.dataset.bound = "true";
+
+    const slides = Array.from(galleryRoot.querySelectorAll<HTMLElement>("[data-slide]"));
+    const thumbs = Array.from(galleryRoot.querySelectorAll<HTMLElement>("[data-thumb]"));
+    const prevButton = galleryRoot.querySelector<HTMLButtonElement>("[data-prev]");
+    const nextButton = galleryRoot.querySelector<HTMLButtonElement>("[data-next]");
+    const counter = galleryRoot.querySelector<HTMLElement>("[data-counter]");
+    const label = galleryRoot.querySelector<HTMLElement>("[data-label]");
+    const stage = galleryRoot.querySelector<HTMLElement>("[data-gallery-stage]");
+
+    if (slides.length <= 1) return;
+
+    let currentIndex = 0;
+
+    const update = (nextIndex: number, notify = true) => {
+      currentIndex = (nextIndex + slides.length) % slides.length;
+
+      slides.forEach((slide, slideIndex) => {
+        slide.classList.toggle("hidden", slideIndex !== currentIndex);
+        slide.classList.toggle("block", slideIndex === currentIndex);
+      });
+
+      thumbs.forEach((thumb, thumbIndex) => {
+        const active = thumbIndex === currentIndex;
+        thumb.classList.toggle("border-forest/22", active);
+        thumb.classList.toggle("bg-forest", active);
+        thumb.classList.toggle("text-paper", active);
+        thumb.classList.toggle("border-ink/14", !active);
+        thumb.classList.toggle("bg-paper-warm", !active);
+        thumb.classList.toggle("text-ink/72", !active);
+        thumb.setAttribute("aria-selected", String(active));
+      });
+
+      if (counter) {
+        counter.textContent = `${currentIndex + 1} / ${slides.length}`;
+      }
+
+      if (label) {
+        const activeSlide = slides[currentIndex];
+        label.textContent = activeSlide?.dataset.slideLabel || `Vue ${currentIndex + 1}`;
+      }
+
+      if (notify) {
+        galleryRoot.dispatchEvent(
+          new CustomEvent("book-gallery:change", {
+            bubbles: true,
+            detail: { index: currentIndex },
+          }),
+        );
+      }
+    };
+
+    thumbs.forEach((thumb) => {
+      thumb.addEventListener("click", () => update(Number(thumb.dataset.index ?? 0)));
+    });
+
+    prevButton?.addEventListener("click", () => update(currentIndex - 1));
+    nextButton?.addEventListener("click", () => update(currentIndex + 1));
+
+    // Lightweight touch swipe support on mobile.
+    let touchStartX = 0;
+    let touchStartY = 0;
+    stage?.addEventListener(
+      "touchstart",
+      (event) => {
+        if (event.touches.length !== 1) return;
+        touchStartX = event.touches[0].clientX;
+        touchStartY = event.touches[0].clientY;
+      },
+      { passive: true },
+    );
+    stage?.addEventListener(
+      "touchend",
+      (event) => {
+        const touch = event.changedTouches[0];
+        if (!touch) return;
+        const deltaX = touch.clientX - touchStartX;
+        const deltaY = touch.clientY - touchStartY;
+        if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
+          update(deltaX < 0 ? currentIndex + 1 : currentIndex - 1);
+        }
+      },
+      { passive: true },
+    );
+  });
+</script>

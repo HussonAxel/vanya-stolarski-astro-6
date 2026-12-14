@@ -1,0 +1,67 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  eyebrow?: string;
+  hasAside?: boolean;
+  gridClass?: string;
+  class?: string;
+}
+
+const {
+  title,
+  description,
+  eyebrow,
+  hasAside = Astro.slots.has("aside"),
+  gridClass = "md:grid-cols-[1.2fr_0.8fr] md:items-end",
+  class: className = "",
+} = Astro.props;
+---
+
+<section
+  class:list={[
+    "relative overflow-hidden bg-ink px-6 pt-32 pb-20 text-paper md:pt-36 md:pb-24",
+    className,
+  ]}
+>
+  <div class="site-shell relative">
+    {
+      Astro.slots.has("breadcrumb") && (
+        <div class="mb-6">
+          <slot name="breadcrumb" />
+        </div>
+      )
+    }
+
+    <div class:list={[hasAside ? `grid gap-10 ${gridClass}` : ""]}>
+      <div class="space-y-6">
+        {
+          eyebrow && (
+            <p class="font-sans text-[10px] font-bold tracking-[0.34em] text-sage uppercase">
+              {eyebrow}
+            </p>
+          )
+        }
+        <h1 class="max-w-4xl font-serif text-5xl leading-none text-balance md:text-7xl">
+          {title}
+        </h1>
+        {
+          description && (
+            <p class="max-w-2xl font-sans text-base leading-relaxed text-paper/90 md:text-lg">
+              {description}
+            </p>
+          )
+        }
+        <slot />
+      </div>
+
+      {
+        hasAside && (
+          <div>
+            <slot name="aside" />
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>

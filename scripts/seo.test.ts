@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { books } from '../src/data/books';
-import { bookDescription, bookSeoTitle, canonicalUrl, excerpt, serializeJsonLd } from '../src/lib/seo';
+import { bookDescription, bookSeoTitle, bookStructuredData, canonicalUrl, excerpt, normalizeIsbn, serializeJsonLd } from '../src/lib/seo';
 
 test('canonical URLs use the official origin and discard tracking and trailing slashes', () => {
   assert.equal(canonicalUrl('/livres/?utm_source=test#cover'), 'https://www.vanyastolarski.fr/livres');
@@ -17,6 +17,22 @@ test('book metadata distinguishes volumes and derives excerpts from existing cop
   }
   assert.equal(excerpt('Une phrase publiée.'), 'Une phrase publiée.');
   assert.equal(excerpt('Un récit déjà publié et conservé', 20), 'Un récit déjà…');
+});
+
+test('book structured data exposes full summaries, valid ISBNs and editions', () => {
+  const fousPapillons = books.find((book) => book.slug === 'fous-papillons')!;
+  const schema = bookStructuredData(fousPapillons) as Record<string, any>;
+  assert.equal(schema['@type'], 'Book');
+  assert.equal(schema.isbn, '9782957655137');
+  assert.equal(schema.numberOfPages, 412);
+  assert.ok(Array.isArray(schema.workExample) && schema.workExample.length === 2);
+  assert.equal(schema.description, fousPapillons.narrative.longDescription);
+
+  const trouverLaLune = books.find((book) => book.slug === 'trouver-la-lune')!;
+  const upcomingSchema = bookStructuredData(trouverLaLune) as Record<string, any>;
+  assert.equal(upcomingSchema.isbn, undefined);
+  assert.equal(upcomingSchema.isPartOf?.name, 'Au nom des Astres');
+  assert.equal(normalizeIsbn('NA'), undefined);
 });
 
 test('CMS strings cannot close a JSON-LD script element', () => {

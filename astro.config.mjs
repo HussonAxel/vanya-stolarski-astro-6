@@ -27,6 +27,10 @@ const sanityPage = { maxAge: 3600, swr: 86400, tags: [SANITY_CACHE_TAG] };
 export default defineConfig({
   site: 'https://www.vanyastolarski.fr',
   trailingSlash: 'never',
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   output: 'server',
   adapter: vercel(),
   cache: {
@@ -41,7 +45,7 @@ export default defineConfig({
     '/reviews': sanityPage,
     '/citations': sanityPage,
     '/sitemap.xml': sanityPage,
-    // Latest Ulule campaign island, shown in the menu of every page.
+    '/api/ulule': { maxAge: 14400, swr: 86400, tags: [SANITY_CACHE_TAG] },
     '/_server-islands/[name]': sanityPage,
   },
   image: {

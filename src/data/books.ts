@@ -109,7 +109,7 @@ export const books = ([
   {
     slug: "coeur-de-renard",
     identity: {
-      title: "Coeur de Renard",
+      title: "Cœur de Renard",
       tome: "Tome 1",
       series: "Duologie",
       genres: [
@@ -137,7 +137,7 @@ export const books = ([
     narrative: {
       hook: "",
       shortDescription:
-        "Il est escroc.\nElle va en être victime.\nElle va la traquer sans merci.\nIl va l'aider sous une fausse identité.\nA Paris, en 1943,\nla règle est de ne jamais croire\nun coeur de Renard.",
+        "Il est escroc.\nElle va en être victime.\nElle va le traquer sans merci.\nIl va l'aider sous une fausse identité.\nÀ Paris, en 1943,\nla règle est de ne jamais croire\nun cœur de Renard.",
       longDescription:
         "En pleine occupation, Renard tente de survivre en remboursant une dette qui le pousse aux pires vices, notamment en vendant des faux tableaux. Fortune, quant à elle, voit, impuissante, ses parents sombrer dans les idéologies nazies et d'extrême droite. Alors qu'elle tente de leur faire ouvrir les yeux sur les conséquences de leurs décisions, les occupants gagnent en influence sur la banque dont elle doit hériter. Son honneur sera sali si elle échoue à retrouver l'escroc qui souhaite la chute de la banque, mais quel honneur lui restera-t-il si ses parents se vendent aux nazis ?",
       quote:
@@ -393,7 +393,7 @@ export const books = ([
   {
     slug: "coeur-de-renard-tome-2",
     identity: {
-      title: "Coeur de Renard",
+      title: "Cœur de Renard",
       tome: "Tome 2",
       series: "Duologie",
       genres: [
@@ -408,7 +408,7 @@ export const books = ([
       accent: "#3d3834",
     },
     publishing: {
-      status: "A paraître",
+      status: "À paraître",
       releaseDate: "À venir",
       defaultFormat: "Relié + broché",
       defaultPrice: "Selon édition",
@@ -423,9 +423,9 @@ export const books = ([
       hook:
         "Elle n'a plus qu'une option : cambrioler sa propre banque, même si cela revient à lui offrir une seconde chance.",
       shortDescription:
-        "Il l'a trahie\nElle n'a plus qu'une option :\nCambrioler sa propre banque.\nMême si cela revient,\nÀ lui offrir une seconde chance.\nEn pleine Seconde Guerre mondiale\nLa seule issue est de devenir\nun coeur de renard.",
+        "Il l'a trahie\nElle n'a plus qu'une option :\nCambrioler sa propre banque.\nMême si cela revient,\nÀ lui offrir une seconde chance.\nEn pleine Seconde Guerre mondiale\nLa seule issue est de devenir\nun cœur de renard.",
       longDescription:
-        "Il l'a trahie\nElle n'a plus qu'une option :\nCambrioler sa propre banque.\nMême si cela revient,\nÀ lui offrir une seconde chance.\nEn pleine Seconde Guerre mondiale\nLa seule issue est de devenir\nun coeur de renard.",
+        "Il l'a trahie\nElle n'a plus qu'une option :\nCambrioler sa propre banque.\nMême si cela revient,\nÀ lui offrir une seconde chance.\nEn pleine Seconde Guerre mondiale\nLa seule issue est de devenir\nun cœur de renard.",
       quote:
         "Tu es d'une complexité terrifiante, Renard. Tout ce que je croyais sur toi est faux et tout ce que tu pourrais être, au contraire, m'effraie.",
       details: [
@@ -487,33 +487,33 @@ export const books = ([
         label: "Nouveau roman",
         kicker: "Tome 2",
         shortPitch:
-          "Apres la trahison, Fortune n'a plus qu'une option : cambrioler sa propre banque. Meme si cela revient a offrir une seconde chance a Renard, en pleine Seconde Guerre mondiale.",
+          "Après la trahison, Fortune n'a plus qu'une option : cambrioler sa propre banque. Même si cela revient à offrir une seconde chance à Renard, en pleine Seconde Guerre mondiale.",
         media: {
           type: "image",
           src: "/assets/covers/coeur-de-renard-tome-2--relie.webp",
           poster: "/assets/covers/coeur-de-renard-tome-2--relie.webp",
-          alt: "Couverture de Coeur de Renard - tome 2 - edition reliee",
+          alt: "Couverture de Cœur de Renard - tome 2 - édition reliée",
           gallery: [
             {
               src: "/assets/covers/coeur-de-renard-tome-2--relie.webp",
-              alt: "Couverture de Coeur de Renard - tome 2 - edition reliee",
-              label: "Relie",
+              alt: "Couverture de Cœur de Renard - tome 2 - édition reliée",
+              label: "Relié",
             },
             {
               src: "/assets/covers/coeur-de-renard-tome-2--broche.webp",
-              alt: "Couverture de Coeur de Renard - tome 2 - edition brochee",
-              label: "Broche",
+              alt: "Couverture de Cœur de Renard - tome 2 - édition brochée",
+              label: "Broché",
             },
           ],
         },
         stats: [
           { label: "Pagination", value: "525 pages" },
-          { label: "Format", value: "Relie + broche" },
-          { label: "Tonalite", value: "Trahison & vengeance" },
+          { label: "Format", value: "Relié + broché" },
+          { label: "Tonalité", value: "Trahison & vengeance" },
         ],
         spotlight: [
-          { label: "Heroine", value: "Fortune" },
-          { label: "Anti-heros", value: "Renard" },
+          { label: "Héroïne", value: "Fortune" },
+          { label: "Anti-héros", value: "Renard" },
           { label: "Cadre", value: "Seconde Guerre mondiale" },
         ],
       },
@@ -522,7 +522,7 @@ export const books = ([
   {
     slug: "le-coeur-dankaa",
     identity: {
-      title: "Le coeur d'Ankaa",
+      title: "Le Cœur d'Ankaa",
       tome: "Tome 1",
       series: "Imposteurs",
       genres: ["Fantasy", "Guerre", "Magie"],
@@ -609,7 +609,7 @@ export const books = ([
       narrative: {
         hook: "",
         shortDescription:
-          "Une sorcière des astres qui doit veiller sur l’équilibre entre les astres. Un chevalier du soleil déterminé à venger sa famille perdue dans un incendie. Rien n’est censé les lier, sinon une bataille sanglante au sein du conflit. C’était sans compter le passé… et la fille qu’ils ont eu ensembles, lorsqu’ils se sont aimés, dix ans plus tôt. Ainsi que la volonté d’attirer l’autre dans son camp. Pour sauver le monde, ou le détruire.",
+          "Une sorcière des astres qui doit veiller sur l’équilibre entre les astres. Un chevalier du soleil déterminé à venger sa famille perdue dans un incendie. Rien n’est censé les lier, sinon une bataille sanglante au sein du conflit. C’était sans compter le passé… et la fille qu’ils ont eue ensemble, lorsqu’ils se sont aimés, dix ans plus tôt. Ainsi que la volonté d’attirer l’autre dans son camp. Pour sauver le monde, ou le détruire.",
         longDescription: `Quand le Nord atteint le village de Hautfrimas, le détruisant par le feu, Valor perd sa mère, son compagnon, et ne sauve sa fille que de justesse.
 
 Déterminée à empêcher un nouveau drame, elle s’engage dans l’armée du sud en tant qu’espionne-nécromancienne. Quand elle obtient pour mission d’ébranler le Nord en assassinant le Haut-Général des Anathegis, Valor n’hésite pas. Elle s’introduit dans la Commanderie, prête à mettre un terme à un conflit millénaire.
@@ -647,11 +647,11 @@ Peut-elle encore sauver l’homme qu’il était… ou devra-t-elle l’abattre 
             },
             publishing: {
               format: "Relié",
-              isbn: "9791097846909",
+              isbn: "NA",
               price: "30€",
               pages: 566,
               releaseDate: "2027",
-              status: "Pas disponible",
+              status: "À venir",
             },
           },
           {
@@ -664,11 +664,11 @@ Peut-elle encore sauver l’homme qu’il était… ou devra-t-elle l’abattre 
             },
             publishing: {
               format: "Broché",
-              isbn: "9791097846916",
-              price: "18€",
-              pages: 371,
+              isbn: "NA",
+              price: "20€",
+              pages: 566,
               releaseDate: "2027",
-              status: "Disponible",
+              status: "À venir",
             },
           },
         ],
@@ -694,7 +694,7 @@ Peut-elle encore sauver l’homme qu’il était… ou devra-t-elle l’abattre 
         featured: {
           kicker: "Lecture phare",
           shortPitch:
-            "Une sorcière des astres qui doit veiller sur l’équilibre entre les astres. Un chevalier du soleil déterminé à venger sa famille perdue dans un incendie. Rien n’est censé les lier, sinon une bataille sanglante au sein du conflit. C’était sans compter le passé… et la fille qu’ils ont eu ensembles, lorsqu’ils se sont aimés, dix ans plus tôt. Ainsi que la volonté d’attirer l’autre dans son camp. Pour sauver le monde, ou le détruire.",
+            "Une sorcière des astres qui doit veiller sur l’équilibre entre les astres. Un chevalier du soleil déterminé à venger sa famille perdue dans un incendie. Rien n’est censé les lier, sinon une bataille sanglante au sein du conflit. C’était sans compter le passé… et la fille qu’ils ont eue ensemble, lorsqu’ils se sont aimés, dix ans plus tôt. Ainsi que la volonté d’attirer l’autre dans son camp. Pour sauver le monde, ou le détruire.",
           media: {
             type: "image",
             src: "/assets/covers/Cover_TLL.webp",
@@ -720,8 +720,8 @@ Peut-elle encore sauver l’homme qu’il était… ou devra-t-elle l’abattre 
           ],
           spotlight: [
             { label: "Héroïne", value: "Valor" },
-            { label: "Anti-héros", value: "Renard" },
-            { label: "Cadre", value: "Paris, 1943" },
+            { label: "Anti-héros", value: "Locke" },
+            { label: "Cadre", value: "Nord & Sud" },
           ],
         },
       },

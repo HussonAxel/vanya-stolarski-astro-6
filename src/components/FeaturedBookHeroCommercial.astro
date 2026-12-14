@@ -1,6 +1,11 @@
 ---
+import type { Book } from "../data/books";
 import { getLatestBookContent } from "../lib/content";
-import BookGallery from "./BookGallery.astro";
+import BookMediaGallery from "./BookMediaGallery.astro";
+import Badge from "./ui/Badge.astro";
+import Button from "./ui/Button.astro";
+import Card from "./ui/Card.astro";
+import Icon from "./ui/Icon.astro";
 import {
   getBookFormat,
   getBookGenres,
@@ -8,116 +13,119 @@ import {
   getBookPrice,
   getBookPriceOptions,
   getBookReleaseDate,
+  getBookSaga,
   getBookSeries,
   getBookStatus,
+  getBookStatusLabel,
   getBookTitle,
   getBookTome,
   getFeaturedBlock,
   getFeaturedGalleryItems,
 } from "../lib/books";
 
-const latestBook = await getLatestBookContent();
+interface Props {
+  book?: Book;
+}
+
+const latestBook = Astro.props.book ?? (await getLatestBookContent());
 const featured = getFeaturedBlock(latestBook);
-const displayStatus =
-  getBookStatus(latestBook) === "Disponible" ? "Publié" : getBookStatus(latestBook);
+const displayStatus = getBookStatusLabel(getBookStatus(latestBook));
 const galleryItems = getFeaturedGalleryItems(latestBook);
 const priceOptions = getBookPriceOptions(latestBook);
+const saga = getBookSaga(latestBook);
+const title = getBookTitle(latestBook);
+const bookHref = `/livres/${latestBook.slug}`;
 ---
 
-<section class="relative overflow-hidden bg-[#fff7f3] py-14 md:py-16">
+<section class="relative overflow-hidden bg-[#fff7f3] pt-28 pb-14 md:pt-32 md:pb-16">
   <div class="pointer-events-none absolute inset-0">
-    <div
-      class="absolute inset-x-0 top-0 h-28 bg-[linear-gradient(180deg,rgba(58,77,69,0.06),transparent)]"
-    >
-    </div>
-    <div
-      class="absolute right-0 top-[calc(50%-9rem)] h-72 w-72 translate-x-1/3 rounded-full bg-[#3a4d45]/8 blur-3xl"
-    >
-    </div>
+    <div class="absolute inset-x-0 top-0 h-28 bg-[linear-gradient(180deg,rgba(58,77,69,0.06),transparent)]"></div>
+    <div class="absolute right-0 top-[calc(50%-9rem)] h-72 w-72 translate-x-1/3 rounded-full bg-forest/8 blur-3xl"></div>
   </div>
 
-  <div class="site-shell relative z-10 px-6">
-    <article
-      class="fade-up-onload overflow-hidden rounded-lg border border-[#3d3834]/14 bg-[#fffaf8] p-6 shadow-[0_34px_110px_-70px_rgba(61,56,52,0.34)] md:p-8 xl:p-9"
-    >
-      <div
-        class="grid gap-7 xl:grid-cols-[minmax(0,1.06fr)_24rem] xl:items-stretch"
-      >
+  <div class="site-shell relative z-10">
+    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div class="space-y-1.5">
+        <p class="font-sans text-[10px] font-bold tracking-[0.34em] text-forest uppercase">
+          Autrice & Illustratrice
+        </p>
+        <h1 class="font-serif text-3xl leading-tight text-ink text-balance md:text-4xl">
+          Vanya Stolarski — Romans & illustration de livres
+        </h1>
+      </div>
+      <div class="flex flex-wrap gap-x-6 gap-y-2 font-sans text-[11px] font-bold tracking-[0.2em] uppercase">
+        <a href="/livres" class="text-ink/80 transition-colors hover:text-forest">
+          Bibliothèque
+        </a>
+        <a href="/tarifs" class="text-ink/80 transition-colors hover:text-forest">
+          Prestations & tarifs
+        </a>
+      </div>
+    </div>
+
+    <Card as="article" surface="warm" padding="md" class="fade-up-onload overflow-hidden xl:p-9">
+      <div class="grid gap-7 xl:grid-cols-[minmax(0,1.06fr)_24rem] xl:items-stretch">
         <div class="flex min-w-0 flex-col gap-6 xl:h-full">
           <div class="flex flex-wrap items-center gap-2.5">
-            <span
-              class="rounded-md bg-[#3a4d45] px-4 py-2 font-sans text-[10px] font-bold tracking-[0.28em] text-[#FFFAFA] uppercase"
-            >
-              {displayStatus}
-            </span>
-            <span
-              class="rounded-md border border-[#3d3834]/14 bg-[#FFFAFA] px-4 py-2 font-sans text-[10px] font-bold tracking-[0.28em] text-[#3d3834]/78 uppercase"
-            >
-              {featured?.label}
-            </span>
-            {
-              getBookGenres(latestBook).map((genre) => (
-                <span class="rounded-md border border-[#3d3834]/14 bg-[#FFFAFA] px-3 py-1.5 font-sans text-[10px] font-bold tracking-[0.2em] text-[#3d3834]/72 uppercase">
-                  {genre}
-                </span>
-              ))
-            }
+            <Badge variant="forest" size="md">{displayStatus}</Badge>
+            {featured?.label && (
+              <Badge variant="outline" size="md">{featured.label}</Badge>
+            )}
+            {getBookGenres(latestBook).map((genre) => (
+              <Badge variant="outline" size="sm">{genre}</Badge>
+            ))}
           </div>
 
           <div class="space-y-3">
-            <p
-              class="font-sans text-[10px] font-bold tracking-[0.34em] text-[#3d3834]/72 uppercase"
-            >
-              {getBookSeries(latestBook)} - {getBookTome(latestBook)}
+            <p class="font-sans text-[10px] font-bold tracking-[0.34em] text-ink/72 uppercase">
+              {[saga, getBookSeries(latestBook), getBookTome(latestBook)].filter(Boolean).join(" · ")}
             </p>
-            <h2
-              class="max-w-3xl font-serif text-4xl leading-[0.94] text-[#3d3834] text-balance md:text-5xl xl:text-[4.2rem]"
-            >
-              {getBookTitle(latestBook)}
+            <h2 class="max-w-3xl font-serif text-4xl leading-[0.94] text-ink text-balance md:text-5xl xl:text-[4.2rem]">
+              <a href={bookHref} class="transition-colors duration-200 hover:text-forest">
+                {title}
+              </a>
             </h2>
-            <p
-              class="max-w-2xl font-sans text-base leading-relaxed text-[#3d3834]/82 md:text-lg italic"
-            >
-              {getBookHook(latestBook)}
-            </p>
-            <p
-              class="max-w-2xl font-sans text-sm leading-relaxed text-[#3d3834]/72 md:text-[0.98rem]"
-            >
+            {getBookHook(latestBook) && (
+              <p class="max-w-2xl font-sans text-base leading-relaxed text-ink/82 italic md:text-lg">
+                {getBookHook(latestBook)}
+              </p>
+            )}
+            <p class="max-w-2xl font-sans text-sm leading-relaxed text-ink/75 md:text-[0.98rem]">
               {featured?.shortPitch}
             </p>
           </div>
 
           <div class="mt-auto space-y-3.5">
             <div class="grid gap-3 sm:grid-cols-[11rem_minmax(0,1fr)]">
-              <div class="rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] px-4 py-3.5">
-                <p class="font-sans text-[9px] font-bold tracking-[0.24em] text-[#3d3834]/72 uppercase">
+              <div class="rounded-lg border border-ink/14 bg-paper px-4 py-3.5">
+                <p class="font-sans text-[9px] font-bold tracking-[0.24em] text-ink/72 uppercase">
                   Disponibilité
                 </p>
-                <p class="mt-1.5 font-serif text-[1.08rem] leading-tight text-[#3d3834]">
+                <p class="mt-1.5 font-serif text-[1.08rem] leading-tight text-ink">
                   {getBookReleaseDate(latestBook)}
                 </p>
               </div>
-              <div class="rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] px-4 py-3.5">
-                <p class="font-sans text-[9px] font-bold tracking-[0.24em] text-[#3d3834]/72 uppercase">
+              <div class="rounded-lg border border-ink/14 bg-paper px-4 py-3.5">
+                <p class="font-sans text-[9px] font-bold tracking-[0.24em] text-ink/72 uppercase">
                   Format
                 </p>
                 {
                   priceOptions.length ? (
                     <div class="mt-1.5 space-y-1">
-                      <p class="font-serif text-[1.08rem] leading-tight text-[#3d3834]">
+                      <p class="font-serif text-[1.08rem] leading-tight text-ink">
                         {getBookFormat(latestBook)}
                       </p>
-                      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#3d3834]">
+                      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-ink">
                         {priceOptions.map((option) => (
                           <p class="font-serif text-[0.98rem] leading-tight">
-                            <span class="text-[#3d3834]/72">{option.label}</span>{" "}
+                            <span class="text-ink/72">{option.label}</span>{" "}
                             <span>{option.value}</span>
                           </p>
                         ))}
                       </div>
                     </div>
                   ) : (
-                    <p class="mt-1.5 font-serif text-[1.08rem] leading-tight text-[#3d3834]">
+                    <p class="mt-1.5 font-serif text-[1.08rem] leading-tight text-ink">
                       {getBookFormat(latestBook)} · {getBookPrice(latestBook)}
                     </p>
                   )
@@ -126,30 +134,27 @@ const priceOptions = getBookPriceOptions(latestBook);
             </div>
 
             <div class="flex flex-wrap gap-3">
-              <a
-                href={`/livres/${latestBook.slug}`}
-                class="inline-flex items-center gap-3 rounded-lg bg-[#3a4d45] px-7 py-4 font-sans text-[11px] font-bold tracking-[0.24em] text-[#FFFAFA] uppercase transition-all duration-300 hover:bg-[#3d3834]"
-              >
-                Decouvrir le roman
-              </a>
-              <a
-                href="/reviews"
-                class="inline-flex items-center gap-3 rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] px-7 py-4 font-sans text-[11px] font-bold tracking-[0.24em] text-[#3d3834] uppercase transition-all duration-300 hover:border-[#3a4d45]/40 hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
-              >
+              <Button href={bookHref} variant="primary" size="lg">
+                Découvrir {title}
+                <Icon name="arrow-right" size={14} />
+              </Button>
+              <Button href="/reviews" variant="secondary" size="lg">
                 Voir les avis
-              </a>
+              </Button>
             </div>
           </div>
         </div>
 
         <div class="flex h-full flex-col space-y-4 xl:pl-3">
-          <BookGallery
+          <BookMediaGallery
             items={galleryItems}
-            title={`Galerie ${getBookTitle(latestBook)}`}
+            mode="detail"
+            title={`Galerie ${title}`}
             sizes="(min-width: 1280px) 24rem, calc(100vw - 6rem)"
+            eagerFirst
           />
         </div>
       </div>
-    </article>
+    </Card>
   </div>
 </section>

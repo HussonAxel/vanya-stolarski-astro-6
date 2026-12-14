@@ -3,17 +3,33 @@ import "../styles/global.css";
 import Hero from "../components/Hero.astro";
 import SeoHead from "../components/SeoHead.astro";
 import SiteAnalytics from "../components/SiteAnalytics.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import Icon from "../components/ui/Icon.astro";
 
 interface Props {
   title: string;
   description: string;
   image?: string;
   imageAlt?: string;
+  ogType?: "website" | "book" | "profile";
   noindex?: boolean;
   structuredData?: Record<string, unknown>[];
 }
 
 const seo = Astro.props;
+const currentPath = Astro.url.pathname;
+
+const headerLinks = [
+  { label: "Livres", href: "/livres" },
+  { label: "Tarifs", href: "/tarifs" },
+  { label: "Galerie", href: "/galerie" },
+  { label: "Coll'Libris", href: "/coll-libris" },
+  { label: "Avis", href: "/reviews" },
+  { label: "Citations", href: "/citations" },
+];
+
+const isHeaderActive = (href: string) =>
+  href === "/" ? currentPath === "/" : currentPath.startsWith(href);
 
 ---
 
@@ -23,8 +39,11 @@ const seo = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
+    <link rel="preconnect" href="https://cdn.sanity.io" crossorigin />
+    <link rel="dns-prefetch" href="https://cdn.sanity.io" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=lune-3" />
     <SeoHead {...seo} />
+    <slot name="head" />
     <style>
       #site-header-shell {
         backdrop-filter: blur(14px);
@@ -58,46 +77,51 @@ const seo = Astro.props;
           </span>
         </a>
 
+        <nav aria-label="Navigation principale" class="hidden items-center gap-1 lg:flex">
+          {
+            headerLinks.map((link) => {
+              const active = isHeaderActive(link.href);
+              return (
+                <a
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  class:list={[
+                    "rounded-md px-3.5 py-2 font-sans text-[10px] font-bold tracking-[0.22em] uppercase transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest",
+                    active
+                      ? "bg-ink text-paper"
+                      : "text-ink/80 hover:bg-forest/10 hover:text-forest",
+                  ]}
+                >
+                  {link.label}
+                </a>
+              );
+            })
+          }
+          <a
+            href="https://vanyastolarski.sumupstore.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="ml-1 inline-flex items-center gap-1.5 rounded-md border border-ink/14 bg-paper px-3.5 py-2 font-sans text-[10px] font-bold tracking-[0.22em] text-ink uppercase transition-colors duration-200 hover:border-forest hover:bg-forest hover:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
+          >
+            Boutique
+            <Icon name="arrow-up-right" size={12} />
+          </a>
+        </nav>
+
         <button
           type="button"
           id="site-menu-toggle"
-          class="inline-flex h-11 w-11 items-center justify-center rounded-md bg-[#3d3834] text-[#FFFAFA] transition-transform duration-300 hover:scale-[1.03]"
+          class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-md bg-[#3d3834] text-[#FFFAFA] transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2"
           aria-label="Ouvrir le menu"
           aria-expanded="false"
           aria-controls="site-menu-panel"
         >
-          <svg
-            id="site-menu-icon-open"
-            xmlns="http://www.w3.org/2000/svg"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M4 7h16" />
-            <path d="M4 12h16" />
-            <path d="M4 17h16" />
-          </svg>
-          <svg
-            id="site-menu-icon-close"
-            xmlns="http://www.w3.org/2000/svg"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="hidden"
-          >
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
+          <span id="site-menu-icon-open" class="inline-flex">
+            <Icon name="menu" size={18} />
+          </span>
+          <span id="site-menu-icon-close" class="hidden">
+            <Icon name="close" size={18} />
+          </span>
         </button>
       </div>
     </header>
@@ -124,6 +148,7 @@ const seo = Astro.props;
 
     <div id="site-content" tabindex="-1">
       <slot />
+      <SiteFooter />
     </div>
 
     <script>
@@ -205,7 +230,10 @@ const seo = Astro.props;
           menuCloseIcon.classList.toggle("hidden", !isOpen);
         }
 
-        if (isOpen && menuClose instanceof HTMLButtonElement) menuClose.focus();
+        if (isOpen) {
+          window.dispatchEvent(new CustomEvent("site-menu:open"));
+          if (menuClose instanceof HTMLButtonElement) menuClose.focus();
+        }
 
         if (!isOpen && lastTrigger instanceof HTMLElement) {
           lastTrigger.focus();

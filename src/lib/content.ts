@@ -132,6 +132,13 @@ const citationsQuery = `*[_type == "citation" && coalesce(published, true)] | or
   "bookTitle": coalesce(bookTitle, book->identity.title)
 }`;
 
+const bookSlugsQuery = `*[_type == "book" && defined(slug.current) && coalesce(published, true)] | order(coalesce(order, 100) asc, _createdAt asc) {
+  "slug": slug.current,
+  "updatedAt": _updatedAt
+}`;
+
+const inFlightQueries = new Map<string, Promise<unknown[]>>();
+
 const fetchOrFallback = async <T>(
   query: string,
   fallback: T[],
@@ -141,13 +148,24 @@ const fetchOrFallback = async <T>(
     return fallback;
   }
 
-  try {
-    const result = await client.fetch<T[]>(query);
-    return result.length > 0 ? result : fallback;
-  } catch (error) {
-    console.warn(`[sanity] Impossible de charger ${label}; fallback local utilisé.`, error);
-    return fallback;
+  const existing = inFlightQueries.get(query);
+  if (existing) {
+    return existing as Promise<T[]>;
   }
+
+  const pending = client
+    .fetch<T[]>(query)
+    .then((result) => (result.length > 0 ? result : fallback))
+    .catch((error) => {
+      console.warn(`[sanity] Impossible de charger ${label}; fallback local utilisé.`, error);
+      return fallback;
+    })
+    .finally(() => {
+      inFlightQueries.delete(query);
+    });
+
+  inFlightQueries.set(query, pending as Promise<unknown[]>);
+  return pending;
 };
 
 const toMediaImage = (
@@ -242,6 +260,16 @@ const mapBook = (value: UnknownRecord): Book => {
 export const getBooksContent = async (): Promise<Book[]> => {
   const result = await fetchOrFallback<UnknownRecord>(booksQuery, localBooks, "les livres");
   return result.map(mapBook);
+};
+
+export const getBookSlugsContent = async (): Promise<Array<{ slug: string; updatedAt?: string }>> => {
+  const fallback = localBooks.map((book) => ({ slug: book.slug }));
+  const result = await fetchOrFallback<{ slug: string; updatedAt?: string }>(
+    bookSlugsQuery,
+    fallback,
+    "les slugs des livres",
+  );
+  return result.filter((entry) => Boolean(entry.slug));
 };
 
 export const getLatestBookContent = async (): Promise<Book> => {

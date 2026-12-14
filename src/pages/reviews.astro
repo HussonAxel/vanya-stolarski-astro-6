@@ -1,160 +1,186 @@
 ---
-import { getReviewsContent } from "../lib/content";
+import Button from "../components/ui/Button.astro";
+import Card from "../components/ui/Card.astro";
+import Icon from "../components/ui/Icon.astro";
+import PageHero from "../components/ui/PageHero.astro";
 import Layout from "../layouts/Layout.astro";
 import { amazonReviewSources } from "../data/reviews";
+import { getReviewsContent } from "../lib/content";
+
 const reviews = await getReviewsContent();
+const bookFilters = [
+  { slug: "all", label: "Tous les romans", count: reviews.length },
+  ...Array.from(new Set(reviews.map((r) => r.bookSlug).filter(Boolean))).map((slug) => ({
+    slug,
+    label: reviews.find((r) => r.bookSlug === slug)?.book ?? slug,
+    count: reviews.filter((r) => r.bookSlug === slug).length,
+  })),
+];
 ---
 
-<Layout title="Avis de lecture sur les romans | Vanya Stolarski" description="Découvrez les avis de lecture sur les romans de Vanya Stolarski : ressentis, retours de lectrices et liens vers les avis publiés, réunis par livre.">
-  <main class="overflow-hidden bg-[#FFFAFA] text-[#3d3834]">
-    <section
-      class="relative overflow-hidden bg-[#3d3834] px-6 py-24 text-[#FFFAFA]"
-    >
-      <div class="site-shell relative mt-20">
-        <div
-          class="mt-10"
-        >
-          <div class="space-y-6">
-            <h1
-              class="max-w-4xl font-serif text-5xl leading-none text-balance md:text-7xl"
-            >
-              Avis de lecture sur les romans de Vanya Stolarski
-            </h1>
-            <p
-              class="max-w-2xl font-sans text-base leading-relaxed text-[#FFFAFA] md:text-lg"
-            >
-              Je garde une trace des livres tels qu'ils ont été reçus, ressentis et retenus.
-            </p>
-          </div>
+<Layout
+  title="Avis de lecture sur les romans | Vanya Stolarski"
+  description="Découvrez les avis de lecture sur les romans de Vanya Stolarski : notes vérifiées, ressentis de lectrices et liens vers les avis Amazon, réunis par livre."
+>
+  <main class="overflow-hidden bg-paper text-ink">
+    <PageHero
+      eyebrow="Avis lectrices"
+      title="Avis de lecture sur les romans de Vanya Stolarski"
+      description="Je garde une trace des livres tels qu'ils ont été reçus, ressentis et retenus."
+    />
 
-        </div>
-      </div>
-    </section>
-
-    <section class="relative overflow-hidden bg-[#FFFAFA] px-6 py-20">
-      <div class="site-shell">
-        <div class="mb-8 grid gap-5 md:grid-cols-3">
-          {amazonReviewSources.map(source => (
-            <div class="rounded-lg border border-[#3d3834]/14 p-5">
-              <h2 class="font-serif text-xl">{source.book}</h2>
-              <p class="mt-3 font-sans text-sm">{source.rating !== undefined ? `${source.rating.toLocaleString('fr-FR')} / 5 · ${source.ratingCount} évaluations Amazon` : 'Aucun avis client affiché lors du relevé.'}</p>
-              <a class="mt-3 inline-block underline underline-offset-4" href={source.url} target="_blank" rel="noopener noreferrer">Consulter la fiche Amazon</a>
-            </div>
+    <section class="relative overflow-hidden bg-paper px-6 py-20">
+      <div class="site-shell space-y-12">
+        <div class="grid gap-5 md:grid-cols-3">
+          {amazonReviewSources.map((source) => (
+            <Card surface="warm" padding="md" class="flex flex-col justify-between gap-4">
+              <div class="space-y-2">
+                <p class="font-sans text-[10px] font-bold tracking-[0.22em] text-forest uppercase">
+                  Relevé Amazon
+                </p>
+                <h2 class="font-serif text-2xl text-ink">{source.book}</h2>
+                <p class="font-sans text-sm text-ink/78">
+                  {source.rating !== undefined
+                    ? `${source.rating.toLocaleString("fr-FR")} / 5 · ${source.ratingCount} évaluations Amazon`
+                    : "Aucun avis client affiché lors du relevé."}
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <Button href={source.url} variant="link" external>
+                  Consulter la fiche Amazon
+                  <Icon name="arrow-up-right" size={13} />
+                </Button>
+              </div>
+            </Card>
           ))}
         </div>
-        {
-          reviews.map((review, index) => {
-            const hasExtendedBody =
-              review.excerpt.trim() !== review.text.trim() &&
-              review.excerpt.length > review.text.length + 40;
 
-            return (
-              <article
-                class:list={[
-                  "fade-up relative py-12 md:py-16",
-                  index > 0 ? "border-t border-[#3d3834]/14" : "",
-                ]}
+        {bookFilters.length > 2 && (
+          <div class="flex flex-wrap items-center gap-2 border-y border-ink/14 py-5" role="group" aria-label="Filtrer les avis par roman">
+            {bookFilters.map((filter) => (
+              <button
+                type="button"
+                data-review-filter={filter.slug}
+                data-active={filter.slug === "all" ? "true" : "false"}
+                class="review-filter inline-flex cursor-pointer items-center gap-2 rounded-md border border-ink/14 bg-paper px-3.5 py-2 font-sans text-[10px] font-bold tracking-[0.2em] text-ink uppercase transition-all duration-200 hover:border-forest/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
               >
-                <div class="grid gap-10 xl:grid-cols-[16rem_minmax(0,1fr)] xl:gap-14">
-                  <aside class="space-y-6">
-                    <div class="flex flex-wrap items-center gap-3">
-                      <span class="font-sans text-[10px] font-bold tracking-[0.25em] text-[#3d3834] uppercase">
-                        {review.source}
-                      </span>
-                    </div>
+                <span>{filter.label}</span>
+                <span class="rounded-sm bg-ink/6 px-1.5 py-0.5 text-[9px] text-ink/72">
+                  {filter.count}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
 
-                    <div class="space-y-3">
-                      <div class="flex gap-1" role="img" aria-label={`${review.rating} étoiles sur 5`} style={`color:${review.accent};`}>
-                        {Array.from({ length: review.rating ?? 0 }).map(() => (
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                            stroke="currentColor"
-                            stroke-width="0"
-                          >
-                            <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
-                          </svg>
-                        ))}
+        <div data-reviews-list>
+          {
+            reviews.map((review, index) => {
+              const hasExtendedBody =
+                review.excerpt.trim() !== review.text.trim() &&
+                review.excerpt.length > review.text.length + 40;
+
+              return (
+                <article
+                  data-review-item
+                  data-review-book={review.bookSlug}
+                  class:list={[
+                    "fade-up relative py-12 md:py-16",
+                    index > 0 ? "border-t border-ink/14" : "",
+                  ]}
+                >
+                  <div class="grid gap-10 xl:grid-cols-[16rem_minmax(0,1fr)] xl:gap-14">
+                    <aside class="space-y-6">
+                      <div class="flex flex-wrap items-center gap-3">
+                        <span class="font-sans text-[10px] font-bold tracking-[0.25em] text-ink uppercase">
+                          {review.source}
+                        </span>
                       </div>
-                      <p class="font-sans text-[10px] font-bold tracking-[0.25em] text-[#3a4d45] uppercase">
-                        {review.book}
-                      </p>
-                      <p class="font-sans text-sm leading-relaxed text-[#3d3834]/72">
-                        {review.author} - {review.date}
-                      </p>
-                    </div>
 
-                    <div class="flex flex-wrap gap-3">
-                      {review.link && (
-                        <a
-                          href={review.link}
-                          target="_blank"
-                          rel="noreferrer"
-                          class="inline-flex items-center gap-3 rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] px-5 py-3 font-sans text-[10px] font-bold tracking-[0.24em] text-[#3d3834] uppercase transition-all duration-300 hover:border-[#3a4d45]/40 hover:text-[#3a4d45]"
+                      <div class="space-y-3">
+                        <div
+                          class="flex gap-1"
+                          role="img"
+                          aria-label={`${review.rating} étoiles sur 5`}
+                          style={`color:${review.accent};`}
                         >
-                          Voir l'avis
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          >
-                            <path d="M7 7h10v10" />
-                            <path d="M7 17 17 7" />
-                          </svg>
-                        </a>
-                      )}
-                      <a
-                        href={`/livres/${review.bookSlug}`}
-                        class="inline-flex items-center gap-3 rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] px-5 py-3 font-sans text-[10px] font-bold tracking-[0.24em] text-[#3d3834] uppercase transition-all duration-300 hover:border-[#3a4d45]/40 hover:text-[#3a4d45]"
-                      >
-                        Voir le roman
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="14"
-                          height="14"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        >
-                          <path d="M5 12h14" />
-                          <path d="m12 5 7 7-7 7" />
-                        </svg>
-                      </a>
-                    </div>
-                  </aside>
-
-                  <div class="space-y-6 md:space-y-7">
-
-                    <blockquote class="max-w-[34ch] font-serif text-[1.9rem] leading-[1.1] text-[#3d3834] text-balance md:text-[2.9rem]">
-                      {review.text}
-                    </blockquote>
-
-                    {hasExtendedBody && (
-                      <div class="max-w-[72ch] space-y-3">
-                        <p class="font-sans text-[15px] leading-8 text-[#3d3834]/74 md:text-base md:leading-[1.9]">
-                          {review.excerpt}
+                          {Array.from({ length: review.rating ?? 0 }).map(() => (
+                            <Icon name="star" size={16} />
+                          ))}
+                        </div>
+                        <p class="font-sans text-[10px] font-bold tracking-[0.25em] text-forest uppercase">
+                          {review.book}
+                        </p>
+                        <p class="font-sans text-sm leading-relaxed text-ink/72">
+                          {review.author} · {review.date}
                         </p>
                       </div>
-                    )}
+
+                      <div class="flex flex-wrap gap-3">
+                        {review.link && (
+                          <Button href={review.link} variant="subtle" size="sm" external>
+                            Voir l'avis
+                            <Icon name="arrow-up-right" size={14} />
+                          </Button>
+                        )}
+                        <Button href={`/livres/${review.bookSlug}`} variant="subtle" size="sm">
+                          Voir le roman
+                          <Icon name="arrow-right" size={14} />
+                        </Button>
+                      </div>
+                    </aside>
+
+                    <div class="space-y-6 md:space-y-7">
+                      <blockquote class="max-w-[34ch] font-serif text-[1.9rem] leading-[1.1] text-ink text-balance md:text-[2.9rem]">
+                        {review.text}
+                      </blockquote>
+
+                      {hasExtendedBody && (
+                        <div class="max-w-[72ch] space-y-3">
+                          <p class="font-sans text-[15px] leading-8 text-ink/74 md:text-base md:leading-[1.9]">
+                            {review.excerpt}
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </article>
-            );
-          })
-        }
+                </article>
+              );
+            })
+          }
+        </div>
       </div>
     </section>
   </main>
+
+  <script>
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-review-filter]"));
+    const items = Array.from(document.querySelectorAll<HTMLElement>("[data-review-item]"));
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const selected = button.dataset.reviewFilter ?? "all";
+        buttons.forEach((b) => {
+          b.dataset.active = String(b === button);
+        });
+        items.forEach((item) => {
+          const visible = selected === "all" || item.dataset.reviewBook === selected;
+          item.hidden = !visible;
+        });
+      });
+    });
+  </script>
+
+  <style>
+    .review-filter[data-active="true"] {
+      background: #3a4d45;
+      border-color: #3a4d45;
+      color: #fffafa;
+    }
+
+    .review-filter[data-active="true"] span:last-child {
+      background: rgba(255, 250, 250, 0.16);
+      color: rgba(255, 250, 250, 0.85);
+    }
+  </style>
 </Layout>

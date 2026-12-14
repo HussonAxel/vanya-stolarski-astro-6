@@ -1,21 +1,27 @@
 ---
-import { Image } from "astro:assets";
-import BookGallery from "../../components/BookGallery.astro";
+import BookCard from "../../components/BookCard.astro";
+import BookMediaGallery from "../../components/BookMediaGallery.astro";
 import BookRelatedGallery from "../../components/BookRelatedGallery.astro";
-import { getBooksContent, getGalleryContent } from "../../lib/content";
+import Badge from "../../components/ui/Badge.astro";
+import Button from "../../components/ui/Button.astro";
+import Card from "../../components/ui/Card.astro";
+import Icon from "../../components/ui/Icon.astro";
+import Layout from "../../layouts/Layout.astro";
+import { amazonReviewSources } from "../../data/reviews";
+import { getBooksContent, getGalleryContent, getReviewsContent } from "../../lib/content";
 import {
   buildBookPageModel,
   getBookCoverGalleryItems,
-  getBookTitle,
-  getBookSeries,
-  getBookShortDescription,
+  getBookSaga,
 } from "../../lib/books";
-import Layout from "../../layouts/Layout.astro";
-import { getImageDimensions } from "../../lib/image-dimensions";
 import { bookDescription, bookSeoTitle, bookStructuredData, canonicalUrl } from "../../lib/seo";
 
-const books = await getBooksContent();
-const allGalleryItems = await getGalleryContent();
+const [books, allGalleryItems, allReviews] = await Promise.all([
+  getBooksContent(),
+  getGalleryContent(),
+  getReviewsContent(),
+]);
+
 const slug = Astro.params.slug || "";
 const book = books.find((entry) => entry.slug === slug);
 
@@ -25,8 +31,22 @@ if (!book) {
 
 const pageModel = buildBookPageModel(book, books, allGalleryItems);
 const galleryItems = getBookCoverGalleryItems(book);
-const useContainFit = (src: string) =>
-  /(?:Cover_CDR_Ulule\.webp|coeur-de-renard-tome-2--relie\.webp)$/i.test(src);
+const saga = getBookSaga(book);
+const hasVolumeHeading = /^tome\s/i.test(pageModel.hero.tome);
+
+// Avoid duplicating identical text in both the hero and the full summary card.
+const initialDescription = pageModel.hero.initialEdition.content.description?.trim() ?? "";
+const fullSynopsis = pageModel.content.synopsis?.trim() ?? "";
+const showHeroDescription = Boolean(initialDescription && initialDescription !== fullSynopsis);
+
+const bookReviews = allReviews.filter((review) => review.bookSlug === book.slug);
+const amazonSource = amazonReviewSources.find((source) => source.bookSlug === book.slug);
+
+const ctaIconName = (icon: "external" | "download" | "play") =>
+  icon === "external" ? "arrow-up-right" : icon === "download" ? "download" : "play";
+
+const ctaVariant = (kind: "primary" | "secondary" | "ghost") =>
+  kind === "primary" ? "primary" : "outline-dark";
 ---
 
 <Layout
@@ -34,23 +54,51 @@ const useContainFit = (src: string) =>
   description={bookDescription(book)}
   image={book.media.cover.src}
   imageAlt={book.media.cover.alt}
+  ogType="book"
   structuredData={[
     bookStructuredData(book),
-    { '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Accueil', item: canonicalUrl('/') },
-      { '@type': 'ListItem', position: 2, name: 'Livres', item: canonicalUrl('/livres') },
-      { '@type': 'ListItem', position: 3, name: bookSeoTitle(book).split(' | ')[0], item: canonicalUrl(`/livres/${book.slug}`) },
-    ] },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Accueil", item: canonicalUrl("/") },
+        { "@type": "ListItem", position: 2, name: "Livres", item: canonicalUrl("/livres") },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: bookSeoTitle(book).split(" | ")[0],
+          item: canonicalUrl(`/livres/${book.slug}`),
+        },
+      ],
+    },
   ]}
 >
-  <main class="bg-[#FFFAFA] text-[#3d3834]">
-    <section
-      class="relative overflow-hidden bg-[#3d3834] px-6 py-20 text-[#FFFAFA] md:py-24"
-    >
-      <div class="site-shell relative mt-20">
+  <main class="bg-paper text-ink">
+    <section class="relative overflow-hidden bg-ink px-6 pt-32 pb-20 text-paper md:pt-36 md:pb-24">
+      <div class="site-shell relative">
+        <nav aria-label="Fil d’Ariane" class="mb-8">
+          <ol class="flex flex-wrap items-center gap-2 font-sans text-[10px] font-bold tracking-[0.2em] text-paper/70 uppercase">
+            <li>
+              <a href="/" class="transition-colors hover:text-paper">Accueil</a>
+            </li>
+            <li aria-hidden="true" class="opacity-45">/</li>
+            <li>
+              <a href="/livres" class="transition-colors hover:text-paper">Livres</a>
+            </li>
+            <li aria-hidden="true" class="opacity-45">/</li>
+            <li aria-current="page" class="text-paper">
+              {pageModel.hero.title}{hasVolumeHeading ? ` — ${pageModel.hero.tome}` : ""}
+            </li>
+          </ol>
+        </nav>
+
         <div class="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
           <div class="fade-up-onload relative mx-auto w-full max-w-md">
-            <BookGallery items={galleryItems} title={`Galerie ${pageModel.hero.title}`} />
+            <BookMediaGallery
+              items={galleryItems}
+              mode="detail"
+              title={`Galerie ${pageModel.hero.title}`}
+              eagerFirst
+            />
           </div>
 
           <div
@@ -60,46 +108,39 @@ const useContainFit = (src: string) =>
           >
             <div class="space-y-6">
               <div class="flex flex-wrap gap-2">
-                <span
-                  class="inline-flex items-center rounded-md border border-[#FFFAFA]/16 bg-[#FFFAFA] px-3 pt-[7px] pb-[5px] font-sans text-[10px] leading-none font-bold tracking-[0.25em] text-[#3d3834] uppercase"
-                >
-                  {pageModel.hero.tome}
-                </span>
-                <span
-                  class="inline-flex items-center rounded-md border border-[#FFFAFA]/16 bg-[#FFFAFA]/5 px-3 pt-[7px] pb-[5px] font-sans text-[10px] leading-none font-bold tracking-[0.16em] text-[#FFFAFA]/76 uppercase backdrop-blur-sm"
-                >
-                  {pageModel.hero.series}
-                </span>
-                {
-                  pageModel.hero.genres.map((genre) => (
-                    <span class="inline-flex items-center rounded-md border border-[#FFFAFA]/16 bg-[#FFFAFA]/5 px-3 pt-[7px] pb-[5px] font-sans text-[10px] leading-none font-bold tracking-[0.16em] text-[#FFFAFA]/76 uppercase backdrop-blur-sm">
-                      {genre}
-                    </span>
-                  ))
-                }
+                <Badge variant="light-solid" size="sm">{pageModel.hero.tome}</Badge>
+                {saga && <Badge variant="dark-glass" size="sm">{saga}</Badge>}
+                <Badge variant="dark-glass" size="sm">{pageModel.hero.series}</Badge>
+                {pageModel.hero.genres.map((genre) => (
+                  <Badge variant="dark-glass" size="sm">{genre}</Badge>
+                ))}
               </div>
 
               <div class="space-y-4">
-                <h1
-                  class="max-w-4xl font-serif text-4xl leading-[0.94] text-balance md:text-6xl xl:text-[5.15rem]"
-                >
+                <h1 class="max-w-4xl font-serif text-4xl leading-[0.94] text-balance md:text-6xl xl:text-[5rem]">
                   {pageModel.hero.title}
+                  {hasVolumeHeading && (
+                    <span class="mt-2 block font-serif text-2xl font-normal text-paper/78 md:text-3xl">
+                      {pageModel.hero.tome}
+                    </span>
+                  )}
                 </h1>
-                <div
-                  class="flex flex-wrap items-center gap-x-4 gap-y-2 font-sans text-sm text-[#FFFAFA]/72 md:text-[0.95rem]"
-                >
+
+                <p class="font-sans text-xs font-bold tracking-[0.24em] text-sage uppercase">
+                  Un roman de Vanya Stolarski{saga ? ` · ${saga}` : ""}
+                </p>
+
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 font-sans text-sm text-paper/75 md:text-[0.95rem]">
                   <span data-edition-release>{pageModel.hero.initialEdition.meta.releaseDate}</span>
                   <span
                     class:list={[
-                      "h-1 w-1 rounded-full bg-[#FFFAFA]/28",
+                      "h-1 w-1 rounded-full bg-paper/30",
                       pageModel.hero.initialEdition.meta.pages ? "" : "hidden",
                     ]}
                     data-edition-pages-separator-before
                   ></span>
                   <span
-                    class:list={[
-                      pageModel.hero.initialEdition.meta.pages ? "" : "hidden",
-                    ]}
+                    class:list={[pageModel.hero.initialEdition.meta.pages ? "" : "hidden"]}
                     data-edition-pages-copy
                   >
                     {pageModel.hero.initialEdition.meta.pages
@@ -108,25 +149,31 @@ const useContainFit = (src: string) =>
                   </span>
                   <span
                     class:list={[
-                      "h-1 w-1 rounded-full bg-[#FFFAFA]/28",
+                      "h-1 w-1 rounded-full bg-paper/30",
                       pageModel.hero.initialEdition.meta.pages ? "" : "hidden",
                     ]}
                     data-edition-pages-separator-after
                   ></span>
                   <span data-edition-format>{pageModel.hero.initialEdition.meta.format}</span>
                 </div>
-                <p
-                  class="max-w-2xl font-sans text-lg leading-relaxed text-[#FFFAFA]/92 md:text-[1.15rem]"
-                  data-edition-hook
-                >
-                  {pageModel.hero.initialEdition.content.hook}
-                </p>
-                <p
-                  class="max-w-2xl font-sans text-base leading-relaxed whitespace-pre-line text-[#FFFAFA]/78 md:text-lg"
-                  data-edition-description
-                >
-                  {pageModel.hero.initialEdition.content.description}
-                </p>
+
+                {pageModel.hero.initialEdition.content.hook && (
+                  <p
+                    class="max-w-2xl font-sans text-lg leading-relaxed text-paper/92 md:text-[1.15rem]"
+                    data-edition-hook
+                  >
+                    {pageModel.hero.initialEdition.content.hook}
+                  </p>
+                )}
+
+                {showHeroDescription && (
+                  <p
+                    class="max-w-2xl font-sans text-base leading-relaxed whitespace-pre-line text-paper/78 md:text-lg"
+                    data-edition-description
+                  >
+                    {initialDescription}
+                  </p>
+                )}
               </div>
 
               <div
@@ -135,7 +182,20 @@ const useContainFit = (src: string) =>
                   pageModel.hero.ctas.length > 0 ? "" : "hidden",
                 ]}
                 data-edition-links
-              ></div>
+              >
+                {pageModel.hero.ctas.map((cta) => (
+                  <Button
+                    href={cta.href}
+                    variant={ctaVariant(cta.kind)}
+                    size="md"
+                    external={cta.external}
+                    download={cta.download}
+                  >
+                    {cta.label}
+                    <Icon name={ctaIconName(cta.icon)} size={14} />
+                  </Button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -144,39 +204,99 @@ const useContainFit = (src: string) =>
 
     <section class="px-6 py-24">
       <div class="site-shell grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-        <article
-          class="fade-up rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] p-10 shadow-[0_24px_80px_-40px_rgba(61,56,52,0.45)]"
-        >
-
+        <Card as="article" surface="paper" padding="lg" class="fade-up">
           <div class="space-y-6">
             <h2 class="font-serif text-4xl text-balance">
-              Synopsis
+              Résumé de {pageModel.hero.title}
             </h2>
-            <p class="whitespace-pre-line font-sans text-base leading-relaxed text-[#3d3834]/72">
-              {pageModel.content.synopsis}
+            <p class="whitespace-pre-line font-sans text-base leading-relaxed text-ink/78">
+              {fullSynopsis}
             </p>
           </div>
-        </article>
+        </Card>
 
-        <aside
-          class="fade-up rounded-lg border border-[#3d3834]/14 bg-[#3a4d45] p-10 text-[#FFFAFA] shadow-[0_24px_80px_-40px_rgba(61,56,52,0.45)]"
-        >
+        <Card as="aside" surface="forest" padding="lg" class="fade-up">
           <div class="mb-8 flex items-center gap-3">
-            <span class="h-px w-10 bg-[#FFFAFA]"></span>
-            <p
-              class="font-sans text-[10px] font-bold tracking-[0.3em] text-[#FFFAFA] uppercase"
-            >
-              Citation
+            <span class="h-px w-10 bg-paper" aria-hidden="true"></span>
+            <p class="font-sans text-[10px] font-bold tracking-[0.3em] text-paper uppercase">
+              Extrait
             </p>
           </div>
-          <blockquote
-            class="font-serif text-3xl leading-relaxed italic text-balance"
-          >
-            "{pageModel.content.quote}"
+          <blockquote class="font-serif text-3xl leading-relaxed italic text-balance">
+            « {pageModel.content.quote} »
           </blockquote>
-        </aside>
+        </Card>
       </div>
     </section>
+
+    {
+      (bookReviews.length > 0 || amazonSource?.rating !== undefined) && (
+        <section class="bg-paper-muted px-6 py-20">
+          <div class="site-shell space-y-8">
+            <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+              <div class="space-y-2">
+                <p class="font-sans text-[10px] font-bold tracking-[0.3em] text-forest uppercase">
+                  Avis lectrices
+                </p>
+                <h2 class="font-serif text-4xl text-ink text-balance">
+                  Ce que les lectrices pensent de {pageModel.hero.title}
+                </h2>
+                {amazonSource?.rating !== undefined && amazonSource.ratingCount && (
+                  <p class="font-sans text-sm text-ink/75">
+                    Note vérifiée sur Amazon :{" "}
+                    <strong class="text-ink">
+                      {amazonSource.rating.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / 5
+                    </strong>{" "}
+                    ({amazonSource.ratingCount} évaluations)
+                  </p>
+                )}
+              </div>
+              <Button href="/reviews" variant="secondary" size="md">
+                Voir tous les avis
+                <Icon name="arrow-right" size={14} />
+              </Button>
+            </div>
+
+            {bookReviews.length > 0 && (
+              <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {bookReviews.slice(0, 3).map((review) => (
+                  <Card as="article" surface="paper" padding="md" class="fade-up flex flex-col justify-between gap-5">
+                    <div class="space-y-3">
+                      {review.rating && (
+                        <div class="flex gap-1 text-forest" role="img" aria-label={`${review.rating} étoiles sur 5`}>
+                          {Array.from({ length: review.rating }).map(() => (
+                            <Icon name="star" size={14} />
+                          ))}
+                        </div>
+                      )}
+                      <blockquote class="font-serif text-xl leading-snug text-ink">
+                        « {review.text} »
+                      </blockquote>
+                    </div>
+                    <div class="flex items-center justify-between gap-3 border-t border-ink/14 pt-4">
+                      <p class="font-sans text-xs text-ink/72">
+                        {review.author} · {review.date}
+                      </p>
+                      {review.link && (
+                        <a
+                          href={review.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="inline-flex items-center gap-1 font-sans text-[10px] font-bold tracking-[0.18em] text-forest uppercase hover:underline"
+                        >
+                          Amazon
+                          <Icon name="arrow-up-right" size={12} />
+                        </a>
+                      )}
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )
+    }
 
     {
       pageModel.relatedGallery.length > 0 && (
@@ -184,60 +304,54 @@ const useContainFit = (src: string) =>
       )
     }
 
-    <section class="bg-[#FFFAFA] px-6 py-24">
+    <section class="bg-paper px-6 py-24">
       <div class="site-shell">
         <div class="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
-          <div
-            class="fade-up rounded-lg border border-[#3d3834]/14 bg-[#3d3834] p-10 text-[#FFFAFA]"
-          >
-            <h2 class="font-serif text-4xl text-balance">
-              Les repères du livre
+          <Card surface="ink" padding="lg" class="fade-up">
+            <p class="font-sans text-[10px] font-bold tracking-[0.3em] text-sage uppercase">
+              Fiche technique
+            </p>
+            <h2 class="mt-4 font-serif text-4xl text-balance">
+              Les repères de {pageModel.hero.title}
             </h2>
-          </div>
+            <p class="mt-4 font-sans text-sm leading-relaxed text-paper/78">
+              Écrit par Vanya Stolarski{saga ? ` — Saga ${saga}` : ""}.
+            </p>
+          </Card>
 
           <div class="grid gap-4 sm:grid-cols-2">
             {
-              pageModel.content.details.map((detail) => (
-                <div class="fade-up rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] p-6 shadow-[0_24px_60px_-45px_rgba(61,56,52,0.45)]">
-                  <p class="font-sans text-[10px] font-bold tracking-[0.25em] text-[#3a4d45] uppercase">
-                    {detail.label}
-                  </p>
-                  <p class="mt-4 font-serif text-3xl leading-tight text-[#3d3834]">
-                    {detail.value}
-                  </p>
-                </div>
-              ))
+              pageModel.content.details
+                .filter((detail) => detail.value && detail.value !== "NA")
+                .map((detail) => (
+                  <Card surface="paper" padding="md" class="fade-up">
+                    <p class="font-sans text-[10px] font-bold tracking-[0.25em] text-forest uppercase">
+                      {detail.label}
+                    </p>
+                    <p class="mt-4 font-serif text-3xl leading-tight text-ink">
+                      {detail.value}
+                    </p>
+                  </Card>
+                ))
             }
-            <div
-              class="fade-up rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] p-6 shadow-[0_24px_60px_-45px_rgba(61,56,52,0.45)]"
-            >
-              <p
-                class="font-sans text-[10px] font-bold tracking-[0.25em] text-[#3a4d45] uppercase"
-              >
+            <Card surface="paper" padding="md" class="fade-up">
+              <p class="font-sans text-[10px] font-bold tracking-[0.25em] text-forest uppercase">
                 Format
               </p>
-              <p class="mt-4 font-serif text-3xl leading-tight text-[#3d3834]">
+              <p class="mt-4 font-serif text-3xl leading-tight text-ink">
                 {pageModel.content.format}
               </p>
-            </div>
-            <div
-              class="fade-up rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] p-6 shadow-[0_24px_60px_-45px_rgba(61,56,52,0.45)]"
-            >
-              <p
-                class="font-sans text-[10px] font-bold tracking-[0.25em] text-[#3a4d45] uppercase"
-              >
+            </Card>
+            <Card surface="paper" padding="md" class="fade-up">
+              <p class="font-sans text-[10px] font-bold tracking-[0.25em] text-forest uppercase">
                 Genres
               </p>
               <div class="mt-4 flex flex-wrap gap-2">
-                {
-                  pageModel.content.genres.map((genre) => (
-                    <span class="rounded-md border border-[#3d3834]/14 bg-[#FFFAFA] px-3 py-1 font-sans text-[10px] font-bold tracking-[0.12em] text-[#3d3834] uppercase">
-                      {genre}
-                    </span>
-                  ))
-                }
+                {pageModel.content.genres.map((genre) => (
+                  <Badge variant="outline" size="sm">{genre}</Badge>
+                ))}
               </div>
-            </div>
+            </Card>
           </div>
         </div>
       </div>
@@ -245,80 +359,24 @@ const useContainFit = (src: string) =>
 
     {
       pageModel.relatedBooks.length > 0 && (
-        <section class="bg-[#3d3834] px-6 py-24 text-[#FFFAFA]">
+        <section class="bg-ink px-6 py-24 text-paper">
           <div class="site-shell">
-            <div class="mb-12 flex items-end justify-between gap-6">
+            <div class="mb-12 flex flex-wrap items-end justify-between gap-6">
               <div>
                 <h2 class="font-serif text-4xl text-balance">
-                  Autres livres à explorer
+                  Autres romans de Vanya Stolarski
                 </h2>
               </div>
-              <a
-                href="/livres"
-                class="font-sans text-[10px] font-bold tracking-[0.25em] text-[#FFFAFA] uppercase transition-opacity hover:opacity-70"
-              >
-                Voir la bibliothèque complète
-              </a>
+              <Button href="/livres" variant="outline-dark" size="sm">
+                Voir toute la bibliothèque
+                <Icon name="arrow-right" size={14} />
+              </Button>
             </div>
 
             <div class="grid gap-6 md:grid-cols-2">
-              {pageModel.relatedBooks.map((entry) => {
-                const dimensions = getImageDimensions(entry.media.cover.src, entry.media.cover);
-
-                return (
-                  <a
-                    href={`/livres/${entry.slug}`}
-                    class="fade-up group grid gap-6 overflow-hidden rounded-lg border border-[#FFFAFA]/16 bg-[#FFFAFA] p-6 backdrop-blur-sm transition-all duration-300 md:grid-cols-[180px_1fr]"
-                  >
-                    <Image
-                      src={entry.media.cover.src}
-                      alt={`Couverture de ${getBookTitle(entry)}`}
-                      loading="lazy"
-                      decoding="async"
-                      sizes="(min-width: 768px) 180px, 100vw"
-                      width={dimensions.width}
-                      height={dimensions.height}
-                      class:list={[
-                        "aspect-[4/5] h-auto w-full self-start rounded-lg",
-                        useContainFit(entry.media.cover.src)
-                          ? "bg-[#f6efec] p-3 object-contain"
-                          : "object-cover",
-                      ]}
-                    />
-                    <div class="flex flex-col justify-between gap-5">
-                    <div>
-                      <p class="font-sans text-[10px] font-bold tracking-[0.25em] text-[#3a4d45] uppercase">
-                        {getBookSeries(entry)}
-                      </p>
-                      <h3 class="mt-3 font-serif text-3xl text-balance text-[#3d3834]">
-                        {getBookTitle(entry)}
-                      </h3>
-                      <p class="mt-4 line-clamp-6 font-sans text-sm leading-relaxed whitespace-pre-line text-[#3d3834]">
-                        {getBookShortDescription(entry)}
-                      </p>
-                    </div>
-                    <span class="inline-flex items-center gap-3 font-sans text-[10px] font-bold tracking-[0.25em] text-[#3d3834] uppercase">
-                      Ouvrir la fiche
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        class="transition-transform duration-300 group-hover:translate-x-1"
-                      >
-                        <path d="M5 12h14" />
-                        <path d="m12 5 7 7-7 7" />
-                      </svg>
-                    </span>
-                  </div>
-                  </a>
-                );
-              })}
+              {pageModel.relatedBooks.map((entry) => (
+                <BookCard book={entry} variant="compact" headingLevel="h3" />
+              ))}
             </div>
           </div>
         </section>

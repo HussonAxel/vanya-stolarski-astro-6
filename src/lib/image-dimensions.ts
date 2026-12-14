@@ -59,6 +59,8 @@ const imageDimensions: Record<string, ImageDimensions> = {
   "/assets/services/headers/header-fifteen.webp": { width: 1800, height: 2700 },
   "/assets/services/headers/header-fourteen.webp": { width: 1800, height: 2700 },
   "/assets/services/headers/header-nine.webp": { width: 1800, height: 2700 },
+  "/assets/services/headers/header-one.webp": { width: 1640, height: 2360 },
+  "/assets/services/headers/header-three.webp": { width: 1087, height: 1625 },
   "/assets/services/headers/header-seven.webp": { width: 1800, height: 2700 },
   "/assets/services/headers/header-ten.webp": { width: 1800, height: 2700 },
   "/assets/services/headers/header-thirteen.webp": { width: 1800, height: 2700 },
@@ -70,6 +72,7 @@ const imageDimensions: Record<string, ImageDimensions> = {
   "/assets/services/illustrations/illustration-five.webp": { width: 4000, height: 4500 },
   "/assets/services/illustrations/illustration-fourteen.webp": { width: 1000, height: 1000 },
   "/assets/services/illustrations/illustration-nine.webp": { width: 1640, height: 2360 },
+  "/assets/services/illustrations/illustration-one.webp": { width: 1640, height: 2360 },
   "/assets/services/illustrations/illustration-seven.webp": { width: 1640, height: 2360 },
   "/assets/services/illustrations/illustration-seventeen.webp": { width: 3000, height: 4000 },
   "/assets/services/illustrations/illustration-six.webp": { width: 1640, height: 2360 },
@@ -79,16 +82,21 @@ const imageDimensions: Record<string, ImageDimensions> = {
   "/assets/services/illustrations/illustration-twelve.webp": { width: 4000, height: 5000 },
   "/assets/services/jaspages/jaspage-eight.webp": { width: 472, height: 1772 },
   "/assets/services/jaspages/jaspage-five.webp": { width: 319, height: 1819 },
+  "/assets/services/jaspages/jaspage-one.webp": { width: 2048, height: 2048 },
+  "/assets/services/jaspages/jaspage-two.webp": { width: 2048, height: 2048 },
+  "/assets/services/jaspages/jaspage-three.webp": { width: 2048, height: 2048 },
   "/assets/services/jaspages/jaspage-four.webp": { width: 319, height: 2551 },
   "/assets/services/jaspages/jaspage-nine.webp": { width: 378, height: 2480 },
   "/assets/services/jaspages/jaspage-seven.webp": { width: 449, height: 2551 },
   "/assets/services/jaspages/jaspage-six.webp": { width: 319, height: 1819 },
+  "/assets/services/maps/maps-four.webp": { width: 1640, height: 2360 },
   "/assets/services/maps/maps-height.webp": { width: 3543, height: 2953 },
   "/assets/services/maps/maps-one.webp": { width: 2048, height: 2048 },
   "/assets/services/maps/maps-seven.webp": { width: 1714, height: 2480 },
   "/assets/services/maps/maps-six.webp": { width: 2374, height: 2000 },
   "/assets/services/maps/maps-three.webp": { width: 3307, height: 2480 },
   "/assets/services/maps/maps-two.webp": { width: 780, height: 1196 },
+  "/assets/services/pagedegarde/pdg1.webp": { width: 2360, height: 1578 },
   "/assets/services/pagedegarde/pdg2.webp": { width: 3223, height: 2360 },
   "/assets/services/pagedegarde/pdg3.webp": { width: 3041, height: 1563 },
   "/assets/services/pagedegarde/pdg4.webp": { width: 2360, height: 1696 },
@@ -102,3 +110,10 @@ export const getImageDimensions = (src: string, known?: Partial<ImageDimensions>
   (known?.width && known?.height
     ? { width: known.width, height: known.height }
     : { width: 1600, height: 1600 });
+
+// Portrait mockups taller than the frame would be zoomed in by object-cover,
+// so show them whole based on dimensions (works for both local and Sanity CDN URLs).
+export const shouldContainCover = (
+  dimensions: ImageDimensions,
+  frameHeightToWidthRatio = 4.8 / 4,
+): boolean => dimensions.width > 0 && dimensions.height / dimensions.width > frameHeightToWidthRatio;

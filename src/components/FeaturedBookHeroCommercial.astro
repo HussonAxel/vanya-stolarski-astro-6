@@ -58,13 +58,13 @@ const bookHref = `/livres/${latestBook.slug}`;
           Bibliothèque
         </a>
         <a href="/tarifs" class="text-ink/80 transition-colors hover:text-forest">
-          Prestations & tarifs
+          Prestations
         </a>
       </div>
     </div>
 
     <Card as="article" surface="warm" padding="md" class="fade-up-onload overflow-hidden xl:p-9">
-      <div class="grid gap-7 xl:grid-cols-[minmax(0,1.06fr)_24rem] xl:items-stretch">
+      <div class="grid gap-7 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-stretch">
         <div class="flex min-w-0 flex-col gap-6 xl:h-full">
           <div class="flex flex-wrap items-center gap-2.5">
             <Badge variant="forest" size="md">{displayStatus}</Badge>
@@ -145,12 +145,12 @@ const bookHref = `/livres/${latestBook.slug}`;
           </div>
         </div>
 
-        <div class="flex h-full flex-col space-y-4 xl:pl-3">
+        <div class="flex min-w-0 flex-col space-y-4 xl:pl-3">
           <BookMediaGallery
             items={galleryItems}
             mode="detail"
             title={`Galerie ${title}`}
-            sizes="(min-width: 1280px) 24rem, calc(100vw - 6rem)"
+            sizes="(min-width: 1024px) 24rem, (min-width: 640px) 450px, calc(100vw - 6rem)"
             eagerFirst
           />
         </div>

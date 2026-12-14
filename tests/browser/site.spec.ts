@@ -60,3 +60,23 @@ test('public pages fit mobile without horizontal overflow', async ({ page }) => 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
+
+test('home sections share the header and footer edges', async ({ page }) => {
+  await page.goto('/');
+  const containers = page.locator('#site-header-shell, main > section > .site-shell, footer > .site-shell');
+  await expect(containers).toHaveCount(await page.locator('main > section').count() + 2);
+  for (const width of [390, 640, 1002, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const edges = await containers.evaluateAll(elements =>
+      elements.map(element => {
+        const { left, right } = element.getBoundingClientRect();
+        return [left, right];
+      }),
+    );
+    for (const edge of edges) expect(edge).toEqual(edges[0]);
+    if (width < 768) {
+      const track = await page.locator('[data-reviews-track]').boundingBox();
+      expect([track!.x, track!.x + track!.width]).toEqual(edges[0]);
+    }
+  }
+});

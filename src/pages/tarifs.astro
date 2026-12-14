@@ -1,5 +1,4 @@
 ---
-import { Image } from "astro:assets";
 import Badge from "../components/ui/Badge.astro";
 import Button from "../components/ui/Button.astro";
 import Card from "../components/ui/Card.astro";
@@ -8,9 +7,7 @@ import LightboxModal from "../components/ui/LightboxModal.astro";
 import PageHero from "../components/ui/PageHero.astro";
 import Layout from "../layouts/Layout.astro";
 import { getServicesContent } from "../lib/content";
-import { getImageDimensions } from "../lib/image-dimensions";
-import { sizedImageUrl } from "../lib/image-url";
-
+import ServiceGallery from "../components/ServiceGallery.astro";
 const services = await getServicesContent();
 
 const contact = {
@@ -66,16 +63,6 @@ const process = [
 
 const firstServiceImage = services[0]?.gallery[0];
 
-const getServiceGalleryCardWidth = (img: { src: string; width?: number; height?: number }) => {
-  const dimensions = getImageDimensions(img.src, img);
-  const ratio = dimensions.width / dimensions.height;
-
-  if (ratio >= 1.75) return "width:min(90vw, 42rem);";
-  if (ratio >= 1.2) return "width:min(82vw, 34rem);";
-  if (ratio >= 0.9) return "width:min(72vw, 28rem);";
-  if (ratio >= 0.55) return "width:min(58vw, 22rem);";
-  return "width:min(52vw, 18rem);";
-};
 ---
 
 <Layout
@@ -93,7 +80,7 @@ const getServiceGalleryCardWidth = (img: { src: string; width?: number; height?:
     >
       <div class="flex flex-wrap gap-3 pt-2">
         <Button href="#services" variant="primary" size="lg">
-          Voir les tarifs
+          Voir les prestations
         </Button>
         <Button href={contact.shopUrl} variant="outline-dark" size="lg" external>
           Boutique SumUp
@@ -203,101 +190,7 @@ const getServiceGalleryCardWidth = (img: { src: string; width?: number; height?:
                   </div>
                 </div>
 
-                <div class="service-gallery space-y-4" data-service-gallery-root>
-                  <div class="flex flex-wrap items-center justify-between gap-3">
-                    <Badge variant="outline" size="sm">
-                      {service.gallery.length} visuels
-                    </Badge>
-                    <div class="flex items-center gap-2">
-                      <button
-                        type="button"
-                        data-scroll-prev
-                        aria-label={`Faire défiler ${service.name} vers la gauche`}
-                        class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-ink/14 bg-paper text-ink transition-colors duration-200 hover:border-forest hover:bg-forest hover:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
-                      >
-                        <Icon name="chevron-left" size={16} />
-                      </button>
-                      <button
-                        type="button"
-                        data-scroll-next
-                        aria-label={`Faire défiler ${service.name} vers la droite`}
-                        class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-ink/14 bg-paper text-ink transition-colors duration-200 hover:border-forest hover:bg-forest hover:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
-                      >
-                        <Icon name="chevron-right" size={16} />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div class="relative">
-                    <div
-                      data-service-gallery-scroller
-                      class="-mx-2 flex cursor-grab gap-5 overflow-x-auto px-2 pb-4 snap-x snap-mandatory [scrollbar-width:auto] [scrollbar-color:rgba(58,77,69,0.55)_rgba(61,56,52,0.10)] active:cursor-grabbing"
-                    >
-                      {service.gallery.map((img) => {
-                        const dims = getImageDimensions(img.src, img);
-                        const details = [
-                          { label: "Format", value: service.format },
-                          { label: "Adapté à", value: service.universe },
-                          { label: "Focus", value: service.focus },
-                          {
-                            label: "Dimensions",
-                            value: dims.width && dims.height ? `${dims.width} x ${dims.height}px` : "Format variable",
-                          },
-                        ];
-
-                        return (
-                          <figure
-                            class="group relative shrink-0 snap-start"
-                            style={getServiceGalleryCardWidth(img)}
-                          >
-                            <button
-                              type="button"
-                              class="service-gallery-trigger block w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-4 focus-visible:ring-offset-paper-warm"
-                              data-lightbox-trigger="service-lightbox"
-                              data-lightbox-image={sizedImageUrl(img.src, 2400)}
-                              data-lightbox-alt={img.alt}
-                              data-lightbox-title={img.label}
-                              data-lightbox-subtitle={service.name}
-                              data-lightbox-eyebrow={service.eyebrow}
-                              data-lightbox-badge={service.price}
-                              data-lightbox-description={service.description}
-                              data-lightbox-details={JSON.stringify(details)}
-                              data-lightbox-width={dims.width}
-                              data-lightbox-height={dims.height}
-                              aria-label={`Voir ${img.label} en grand`}
-                            >
-                              <div class="relative flex h-[18rem] items-center justify-center overflow-hidden rounded-lg border border-ink/14 bg-[linear-gradient(180deg,#fffdfa_0%,#f2e9e4_100%)] p-3 transition-all duration-500 sm:h-[21rem] sm:p-4 md:h-[24rem] lg:h-[27rem]">
-                                <Image
-                                  src={img.src}
-                                  alt={img.alt}
-                                  width={dims.width}
-                                  height={dims.height}
-                                  class="h-full w-full rounded-md object-contain transition-transform duration-500 group-hover:scale-[1.02]"
-                                  loading="lazy"
-                                  decoding="async"
-                                  sizes="(min-width: 1024px) 42vw, 90vw"
-                                />
-                                <Badge variant="overlay-dark" size="sm" class="absolute bottom-4 left-4">
-                                  {img.label}
-                                </Badge>
-                              </div>
-                            </button>
-                          </figure>
-                        );
-                      })}
-                    </div>
-
-                    <div class="pointer-events-none mt-2 flex items-center gap-3 px-2 md:hidden">
-                      <span class="font-sans text-[9px] font-bold tracking-[0.2em] text-ink/72 uppercase">
-                        Glisser
-                      </span>
-                      <div class="relative h-px flex-1 overflow-hidden rounded-full bg-ink/10">
-                        <span class="absolute inset-y-0 left-0 w-16 rounded-full bg-forest/28"></span>
-                      </div>
-                      <span aria-hidden="true" class="font-serif text-lg leading-none text-forest/72">→</span>
-                    </div>
-                  </div>
-                </div>
+                <ServiceGallery service={service} />
 
                 <div class="grid gap-6 border-t border-ink/14 pt-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)] lg:items-start lg:gap-8">
                   <div class="space-y-4">
@@ -508,89 +401,7 @@ const getServiceGalleryCardWidth = (img: { src: string; width?: number; height?:
   </main>
 </Layout>
 
-<style>
-  [data-service-gallery-scroller]::-webkit-scrollbar {
-    height: 12px;
-  }
-
-  [data-service-gallery-scroller]::-webkit-scrollbar-track {
-    background: rgba(61, 56, 52, 0.08);
-    border-radius: 999px;
-  }
-
-  [data-service-gallery-scroller]::-webkit-scrollbar-thumb {
-    background: rgba(58, 77, 69, 0.58);
-    border: 2px solid rgba(255, 253, 250, 0.95);
-    border-radius: 999px;
-  }
-
-  [data-service-gallery-scroller]::-webkit-scrollbar-thumb:hover {
-    background: rgba(58, 77, 69, 0.78);
-  }
-</style>
-
 <script>
-  document.querySelectorAll<HTMLElement>("[data-service-gallery-root]").forEach((root) => {
-    const scroller = root.querySelector<HTMLElement>("[data-service-gallery-scroller]");
-    const prevBtn = root.querySelector<HTMLButtonElement>("[data-scroll-prev]");
-    const nextBtn = root.querySelector<HTMLButtonElement>("[data-scroll-next]");
-    if (!scroller) return;
-
-    const scrollByStep = (direction: number) => {
-      const step = Math.max(scroller.clientWidth * 0.72, 280);
-      scroller.scrollBy({ left: direction * step, behavior: "smooth" });
-    };
-
-    prevBtn?.addEventListener("click", () => scrollByStep(-1));
-    nextBtn?.addEventListener("click", () => scrollByStep(1));
-
-    let isMouseDown = false;
-    let startX = 0;
-    let startScrollLeft = 0;
-    let dragged = false;
-    let suppressClick = false;
-
-    scroller.addEventListener("mousedown", (event) => {
-      if (!(event.target instanceof Element) || event.button !== 0) return;
-      isMouseDown = true;
-      dragged = false;
-      startX = event.clientX;
-      startScrollLeft = scroller.scrollLeft;
-      scroller.classList.add("cursor-grabbing");
-    });
-
-    scroller.addEventListener("mousemove", (event) => {
-      if (!isMouseDown) return;
-      const deltaX = event.clientX - startX;
-      if (Math.abs(deltaX) > 6) dragged = true;
-      if (!dragged) return;
-      event.preventDefault();
-      scroller.scrollLeft = startScrollLeft - deltaX;
-    });
-
-    const endDrag = () => {
-      if (!isMouseDown) return;
-      isMouseDown = false;
-      suppressClick = dragged;
-      dragged = false;
-      scroller.classList.remove("cursor-grabbing");
-    };
-
-    scroller.addEventListener("mouseleave", endDrag);
-    document.addEventListener("mouseup", endDrag);
-
-    scroller.addEventListener(
-      "click",
-      (event) => {
-        if (!suppressClick) return;
-        event.preventDefault();
-        event.stopPropagation();
-        suppressClick = false;
-      },
-      true,
-    );
-  });
-
   // mailto: links do nothing when no mail client is configured, so offer
   // webmail, copy and Instagram alternatives in a dialog.
   const quoteDialog = document.getElementById("quote-dialog");

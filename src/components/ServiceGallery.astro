@@ -1,0 +1,168 @@
+---
+import type { Service } from "../data/services";
+import { getImageDimensions } from "../lib/image-dimensions";
+import { sizedImageUrl } from "../lib/image-url";
+import Icon from "./ui/Icon.astro";
+
+interface Props { service: Service }
+const { service } = Astro.props;
+const images = service.gallery;
+const multiple = images.length > 1;
+---
+{images.length > 0 && (
+  <section class="portfolio" aria-label={`Réalisations · ${service.name}`} data-service-gallery-root data-lightbox-group>
+    <div class="stage">
+      <div class="track">
+        {images.map((img) => {
+          const {width, height} = getImageDimensions(img.src, img);
+          const details = [
+            { label: "Format", value: service.format },
+            { label: "Adapté à", value: service.universe },
+            { label: "Focus", value: service.focus },
+            { label: "Dimensions", value: width && height ? `${width} × ${height} px` : "Format variable" },
+          ];
+          return (
+            <button type="button" class="art" aria-label={`Agrandir · ${img.label}`}
+              data-lightbox-trigger="service-lightbox"
+              data-lightbox-image={sizedImageUrl(img.src, 2400)}
+              data-lightbox-alt={img.alt}
+              data-lightbox-title={img.label}
+              data-lightbox-subtitle={service.name}
+              data-lightbox-eyebrow={service.eyebrow}
+              data-lightbox-badge={service.price}
+              data-lightbox-description={service.description}
+              data-lightbox-details={JSON.stringify(details)}
+              data-lightbox-width={width}
+              data-lightbox-height={height}>
+              <img src={sizedImageUrl(img.src, 1500)} width={width} height={height} alt={img.alt}
+                loading="lazy" decoding="async" draggable="false" />
+              <span class="zoom"><Icon name="arrow-up-right" size={16}/> Agrandir</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+    <div class="tools">
+      <div class="caption">
+        <p aria-live="polite" aria-atomic="true">
+          {multiple && <span class="count">1 / {images.length}</span>}
+          <span class="title">{images[0].label}</span>
+        </p>
+        {multiple && <div class="arrows">
+          <button type="button" aria-label="Visuel précédent"><Icon name="chevron-left" size={20}/></button>
+          <button type="button" aria-label="Visuel suivant"><Icon name="chevron-right" size={20}/></button>
+        </div>}
+      </div>
+      {multiple && <div class="thumbs">
+        {images.map((img, i) => (
+          <button type="button" aria-label={`Afficher ${i+1} · ${img.label}`} aria-pressed={i === 0}>
+            <img src={sizedImageUrl(img.src, 240)} loading="lazy" decoding="async" alt="" />
+          </button>
+        ))}
+      </div>}
+    </div>
+  </section>
+)}
+<style>
+  .portfolio { display:grid; gap:1rem; grid-template-columns:minmax(0,1fr); }
+  .track,.thumbs { display:flex; overflow-x:auto; scrollbar-width:none; }
+  .track { scroll-snap-type:x mandatory; background:linear-gradient(130deg,#f6eee7,#e9dfd6); border-radius:.6rem; }
+  .art { flex:0 0 100%; height:clamp(16rem,72vw,34rem); scroll-snap-align:start; scroll-snap-stop:always; position:relative; cursor:zoom-in; padding:1rem 1rem 3.5rem; }
+  .art img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 6px 8px #39231624); }
+  .zoom { position:absolute; bottom:.65rem; right:.75rem; background:var(--color-forest); color:white; display:flex; align-items:center; gap:.4rem; border-radius:2rem; padding:.45rem .9rem; font:600 .8rem var(--font-sans); }
+  .art:hover .zoom { background:var(--color-ink); }
+  .tools { min-width:0; }
+  .caption,.arrows { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+  .caption p { min-width:0; overflow-wrap:anywhere; }
+  .title { font:1.35rem/1.15 var(--font-serif); }
+  .count { display:block; font:600 .75rem var(--font-sans); letter-spacing:.14em; color:var(--color-forest); margin-bottom:.3rem; }
+  .arrows button { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; border:1px solid #394d4555; cursor:pointer; }
+  .arrows button:hover { background:var(--color-forest); color:white; }
+  .thumbs { gap:.45rem; margin-top:.85rem; padding:3px; }
+  .thumbs button { flex:none; width:5rem; aspect-ratio:1.36; border-radius:.4rem; padding:3px; border:2px solid transparent; cursor:pointer; overflow:hidden; }
+  .thumbs img { width:100%; height:100%; object-fit:cover; border-radius:.2rem; }
+  .thumbs button:hover { border-color:#394d4577; }
+  .thumbs button[aria-pressed=true] { border-color:var(--color-forest); }
+  button:focus-visible { outline:2px solid var(--color-forest); outline-offset:1px; }
+  .art:focus-visible { outline-offset:-4px; }
+  @media(max-width: 639px) {
+    .portfolio { margin-inline:-.9rem; }
+    .art { padding-inline:.45rem; }
+    .title { font-size:1.15rem; }
+  }
+  @media(min-width: 960px) {
+    .portfolio:has(.thumbs) { grid-template-columns:minmax(0,1fr) 30%; gap:2rem; }
+    .tools { align-self:center; }
+    .thumbs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); max-height:26rem; overflow-y:auto; scrollbar-width:thin; }
+    .thumbs button { width:100%; max-height:8rem; }
+    .art { padding:1.5rem 1.5rem 3.6rem; }
+  }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>("[data-service-gallery-root]").forEach(root => {
+    const track = root.querySelector<HTMLElement>(".track")!;
+    const slides = [...root.querySelectorAll<HTMLButtonElement>(".art")];
+    const thumbs = [...root.querySelectorAll<HTMLButtonElement>(".thumbs button")];
+    const [prev,next] = root.querySelectorAll<HTMLButtonElement>(".arrows button");
+    if (!thumbs.length) return;
+    let current = 0;
+    const select = (index: number) => {
+      const target = (index + slides.length) % slides.length;
+      track.scrollLeft = target * track.clientWidth;
+      update(target);
+    };
+    const update = (index: number) => {
+      current = index;
+      slides.forEach((slide,i) => {
+        slide.tabIndex = i === current ? 0 : -1;
+        thumbs[i].setAttribute("aria-pressed", String(i === current));
+      });
+      root.querySelector(".count")!.textContent = `${current+1} / ${slides.length}`;
+      root.querySelector(".title")!.textContent = slides[current].dataset.lightboxTitle ?? "";
+      const thumb = thumbs[current];
+      const strip = thumb.parentElement!;
+      const box = thumb.getBoundingClientRect();
+      const bounds = strip.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) strip.scrollLeft += box.left - bounds.left;
+      if (box.top < bounds.top || box.bottom > bounds.bottom) strip.scrollTop += box.top - bounds.top;
+    };
+    select(0);
+    thumbs.forEach((thumb,i) => thumb.onclick = () => select(i));
+    slides.forEach((slide,i) => slide.addEventListener("lightbox-select", () => select(i)));
+    prev.onclick = () => select(current-1);
+    next.onclick = () => select(current+1);
+    root.addEventListener("keydown", event => {
+      if (!["ArrowLeft","ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      select(current + (event.key === "ArrowRight" ? 1 : -1));
+      if (event.target instanceof Element && event.target.closest(".art,.thumbs")) {
+        (event.target.closest(".art") ? slides : thumbs)[current].focus({preventScroll:true});
+      }
+    });
+    // Native touch scrolling keeps vertical page gestures available.
+    track.addEventListener("scroll", () => {
+      const index = Math.round(track.scrollLeft / track.clientWidth);
+      if (slides[index] && index !== current) update(index);
+    });
+    let start: number | undefined;
+    let dragged = false;
+    track.addEventListener("pointerdown", event => {
+      dragged = false;
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      start = event.clientX;
+      (event.target as Element).setPointerCapture(event.pointerId);
+    });
+    track.addEventListener("pointercancel", () => { start = undefined; });
+    track.addEventListener("pointerup", event => {
+      if (start === undefined) return;
+      const delta = event.clientX - start;
+      start = undefined;
+      dragged = Math.abs(delta) > 8;
+      if (Math.abs(delta) > 35) select(current - Math.sign(delta));
+    });
+    track.addEventListener("click", event => {
+      if (dragged && event.detail) event.stopPropagation();
+      dragged = false;
+    });
+  });
+</script>

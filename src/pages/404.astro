@@ -1,15 +1,35 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import Button from "../components/ui/Button.astro";
+import Icon from "../components/ui/Icon.astro";
+import Layout from "../layouts/Layout.astro";
+
 Astro.response.status = 404;
 ---
-<Layout title="Page introuvable | Vanya Stolarski" description="Cette page est introuvable. Retrouvez les romans et les prestations d’illustration de Vanya Stolarski." noindex>
-  <main class="site-shell px-6 pt-40 pb-24">
-    <h1 class="font-serif text-5xl">Page introuvable</h1>
-    <p class="mt-6">Cette page n’existe pas ou n’est plus disponible.</p>
-    <nav aria-label="Retrouver une page" class="mt-8 flex flex-wrap gap-6 underline">
-      <a href="/livres">Découvrir les romans</a>
-      <a href="/tarifs">Voir les prestations d’illustration</a>
-      <a href="/">Revenir à l’accueil</a>
+
+<Layout
+  title="Page introuvable | Vanya Stolarski"
+  description="Cette page est introuvable. Retrouvez les romans et les prestations d’illustration de Vanya Stolarski."
+  noindex
+>
+  <main class="site-shell px-6 pt-40 pb-28">
+    <p class="font-sans text-[10px] font-bold tracking-[0.3em] text-forest uppercase">
+      Erreur 404
+    </p>
+    <h1 class="mt-4 font-serif text-5xl text-ink md:text-6xl">Page introuvable</h1>
+    <p class="mt-6 max-w-xl font-sans text-base leading-relaxed text-ink/78">
+      Cette page n’existe pas ou n’est plus disponible. Vous pouvez continuer votre visite depuis l’un des accès ci-dessous.
+    </p>
+    <nav aria-label="Retrouver une page" class="mt-8 flex flex-wrap gap-3">
+      <Button href="/livres" variant="primary" size="md">
+        Découvrir les romans
+        <Icon name="arrow-right" size={14} />
+      </Button>
+      <Button href="/tarifs" variant="secondary" size="md">
+        Prestations d’illustration
+      </Button>
+      <Button href="/" variant="subtle" size="md">
+        Revenir à l’accueil
+      </Button>
     </nav>
   </main>
 </Layout>

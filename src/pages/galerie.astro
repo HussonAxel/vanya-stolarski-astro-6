@@ -1,16 +1,29 @@
 ---
 import { Image } from "astro:assets";
+import Button from "../components/ui/Button.astro";
+import Card from "../components/ui/Card.astro";
+import LightboxModal from "../components/ui/LightboxModal.astro";
+import PageHero from "../components/ui/PageHero.astro";
 import Layout from "../layouts/Layout.astro";
+import { getBookTitle } from "../lib/books";
+import { getBooksContent, getGalleryContent } from "../lib/content";
 import { getImageDimensions } from "../lib/image-dimensions";
 import { sizedImageUrl } from "../lib/image-url";
-import { getGalleryContent, getBooksContent } from "../lib/content";
-import { getBookTitle } from "../lib/books";
 
-const galleryItems = await getGalleryContent();
-const books = await getBooksContent();
-const publishedBookSlugs = new Set(books.map(book => book.slug));
-const galleryArtistFilters = ["all", ...new Set(galleryItems.map((item) => item.artist).filter(Boolean))];
-const galleryBookFilters = ["all", ...new Set(galleryItems.map((item) => item.bookSlug).filter(Boolean))];
+const [galleryItems, books] = await Promise.all([
+  getGalleryContent(),
+  getBooksContent(),
+]);
+
+const publishedBookSlugs = new Set(books.map((book) => book.slug));
+const galleryArtistFilters = [
+  "all",
+  ...new Set(galleryItems.map((item) => item.artist).filter(Boolean)),
+];
+const galleryBookFilters = [
+  "all",
+  ...new Set(galleryItems.map((item) => item.bookSlug).filter(Boolean)),
+];
 const galleryBookFilterLabels = Object.fromEntries(
   galleryBookFilters
     .filter((filter) => filter !== "all")
@@ -19,685 +32,367 @@ const galleryBookFilterLabels = Object.fromEntries(
       return [filter, book ? getBookTitle(book) : filter];
     }),
 );
-const firstGalleryItem = galleryItems[0];
+const initialBookCounts = Object.fromEntries(
+  galleryBookFilters.map((filter) => [
+    filter,
+    filter === "all"
+      ? galleryItems.length
+      : galleryItems.filter((item) => item.bookSlug === filter).length,
+  ]),
+);
+const initialArtistCounts = Object.fromEntries(
+  galleryArtistFilters.map((filter) => [
+    filter,
+    filter === "all"
+      ? galleryItems.length
+      : galleryItems.filter((item) => item.artist === filter).length,
+  ]),
+);
+const ogImage = galleryItems[0]?.image;
 ---
 
-<Layout title="Galerie des univers des romans | Vanya Stolarski" description="Explorez les univers des romans de Vanya Stolarski en images : galerie d’illustrations, personnages et scènes, avec les artistes et les livres associés.">
-    <main class="overflow-hidden bg-[#FFFAFA] text-[#3d3834]">
-        <section
-            class="relative overflow-hidden bg-[#3d3834] px-6 py-24 text-[#FFFAFA]"
-        >
-            <div class="site-shell relative mt-20">
-                <div
-                    class="mt-10"
-                >
-                    <div class="space-y-6">
-                        <h1
-                            class="max-w-4xl font-serif text-5xl leading-none text-balance md:text-7xl"
-                        >
-                            Les univers des romans en illustrations
-                        </h1>
-                        <p
-                            class="max-w-2xl font-sans text-base leading-relaxed text-[#FFFAFA] md:text-lg"
-                        >
-                            J'y rassemble les visages, les gestes et les tensions qui continuent de me suivre.
-                        </p>
-                    </div>
+<Layout
+  title="Galerie des univers des romans | Vanya Stolarski"
+  description="Explorez les univers des romans de Vanya Stolarski en images : galerie d’illustrations, personnages et scènes, avec les artistes et les livres associés."
+  image={ogImage}
+  imageAlt={galleryItems[0]?.alt}
+>
+  <main class="overflow-hidden bg-paper text-ink">
+    <PageHero
+      eyebrow="Galerie"
+      title="Les univers des romans en illustrations"
+      description="J'y rassemble les visages, les gestes et les tensions qui continuent de me suivre."
+    />
 
-                </div>
+    <section class="relative overflow-hidden bg-paper px-6 py-16 md:py-20">
+      <div class="site-shell relative space-y-8">
+        <Card surface="paper" padding="sm" class="fade-up">
+          <div class="space-y-5">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div class="flex flex-wrap items-center gap-3">
+                <p
+                  data-gallery-results
+                  class="rounded-md border border-ink/14 bg-paper px-4 py-2 font-sans text-[10px] font-bold tracking-[0.22em] text-ink/72 uppercase"
+                  aria-live="polite"
+                >
+                  {galleryItems.length} visuel{galleryItems.length > 1 ? "s" : ""}
+                </p>
+                <Button variant="subtle" size="sm" data-gallery-reset disabled>
+                  Réinitialiser
+                </Button>
+              </div>
             </div>
-        </section>
 
-        <section
-            class="relative overflow-hidden bg-[#FFFAFA] px-6 py-16 md:py-20"
-        >
-            <div class="site-shell relative space-y-8">
-                <div
-                    class="section-panel fade-up rounded-lg border border-[#3d3834]/14 p-4 shadow-[0_20px_70px_-45px_rgba(61,56,52,0.3)] backdrop-blur-sm md:p-5"
+            <div class="grid gap-3 lg:grid-cols-2">
+              <section class="rounded-lg border border-ink/14 bg-paper/80 p-4">
+                <p
+                  id="gallery-book-filter-label"
+                  class="mb-3 font-sans text-[10px] font-bold tracking-[0.24em] text-ink/72 uppercase"
                 >
-                    <div class="space-y-5">
-                        <div
-                            class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"
-                        >
-                            <div class="flex flex-wrap items-center gap-3">
-                                <p
-                                    data-gallery-results
-                                    class="rounded-md border border-[#3d3834]/14 bg-[#FFFAFA] px-4 py-2 font-sans text-[10px] font-bold tracking-[0.22em] text-[#3d3834]/72 uppercase"
-                                    aria-live="polite"
-                                >
-                                    15 visuels disponibles
-                                </p>
-                                <button
-                                    type="button"
-                                    data-gallery-reset
-                                    class="inline-flex items-center gap-2 rounded-md border border-[#3d3834]/14 bg-[#FFFAFA] px-4 py-2 font-sans text-[10px] font-bold tracking-[0.22em] text-[#3d3834] uppercase transition-all duration-300 hover:border-[#3a4d45]/40 hover:text-[#3a4d45] disabled:cursor-not-allowed disabled:opacity-45"
-                                >
-                                    Réinitialiser
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="grid gap-3 lg:grid-cols-2">
-                            <section
-                                class="rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA]/80 p-4"
-                            >
-                                <div
-                                    class="mb-3 flex items-center justify-between gap-3"
-                                >
-                                    <div>
-                                        <p
-                                            id="gallery-book-filter-label"
-                                            class="font-sans text-[10px] font-bold tracking-[0.24em] text-[#3d3834]/72 uppercase"
-                                        >
-                                            Romans
-                                        </p>
-                                    </div>
-                                </div>
-                                <div
-                                    class="flex flex-wrap gap-2"
-                                    data-filter-group="book"
-                                    aria-labelledby="gallery-book-filter-label"
-                                >
-                                    {
-                                        galleryBookFilters.map((filter) => (
-                                            <button
-                                                type="button"
-                                                data-book-filter={filter}
-                                                data-filter-kind="book"
-                                                data-active={
-                                                    filter === "all"
-                                                        ? "true"
-                                                        : "false"
-                                                }
-                                                class="gallery-filter inline-flex items-center gap-2 rounded-md border border-[#3d3834]/14 bg-[#FFFAFA] px-3 py-2 font-sans text-[11px] font-bold tracking-[0.18em] text-[#3d3834] uppercase transition-all duration-300"
-                                                aria-label={
-                                                    filter === "all"
-                                                        ? "Afficher tous les romans"
-                                                        : `Filtrer par ${galleryBookFilterLabels[filter]}`
-                                                }
-                                            >
-                                                <span>
-                                                    {filter === "all"
-                                                        ? "Tout"
-                                                        : galleryBookFilterLabels[
-                                                              filter
-                                                          ]}
-                                                </span>
-                                                <span
-                                                    data-filter-count
-                                                    class="inline-flex min-w-[1.4rem] items-center justify-center rounded-sm bg-[#3d3834]/6 px-1.5 py-1 text-[9px] leading-none tracking-normal text-[#3d3834]/72"
-                                                >
-                                                    0
-                                                </span>
-                                            </button>
-                                        ))
-                                    }
-                                </div>
-                            </section>
-
-                            <section
-                                class="rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA]/80 p-4"
-                            >
-                                <div
-                                    class="mb-3 flex items-center justify-between gap-3"
-                                >
-                                    <div>
-                                        <p
-                                            id="gallery-artist-filter-label"
-                                            class="font-sans text-[10px] font-bold tracking-[0.24em] text-[#3d3834]/72 uppercase"
-                                        >
-                                            Artistes
-                                        </p>
-                                    </div>
-                                </div>
-                                <div
-                                    class="flex flex-wrap gap-2"
-                                    data-filter-group="artist"
-                                    aria-labelledby="gallery-artist-filter-label"
-                                >
-                                    {
-                                        galleryArtistFilters.map((filter) => (
-                                            <button
-                                                type="button"
-                                                data-artist-filter={filter}
-                                                data-filter-kind="artist"
-                                                data-active={
-                                                    filter === "all"
-                                                        ? "true"
-                                                        : "false"
-                                                }
-                                                class="gallery-filter inline-flex items-center gap-2 rounded-md border border-[#3d3834]/14 bg-[#FFFAFA] px-3 py-2 font-sans text-[11px] font-bold tracking-[0.18em] text-[#3d3834] uppercase transition-all duration-300"
-                                                aria-label={
-                                                    filter === "all"
-                                                        ? "Afficher tous les artistes"
-                                                        : `Filtrer par ${filter}`
-                                                }
-                                            >
-                                                <span>
-                                                    {filter === "all"
-                                                        ? "Tout"
-                                                        : filter}
-                                                </span>
-                                                <span
-                                                    data-filter-count
-                                                    class="inline-flex min-w-[1.4rem] items-center justify-center rounded-sm bg-[#3d3834]/6 px-1.5 py-1 text-[9px] leading-none tracking-normal text-[#3d3834]/72"
-                                                >
-                                                    0
-                                                </span>
-                                            </button>
-                                        ))
-                                    }
-                                </div>
-                            </section>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="w-full">
-                    <div
-                        id="gallery-grid"
-                        class="gallery-columns columns-1 gap-4 sm:columns-2 xl:columns-4"
-                    >
-                        {
-                            galleryItems.map((item) => {
-                                const dimensions = getImageDimensions(item.image, item);
-
-                                return (
-                                    <button
-                                        type="button"
-                                        class="gallery-item gallery-card fade-up group relative mb-4 block w-full break-inside-avoid overflow-hidden rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] shadow-[0_24px_80px_-52px_rgba(61,56,52,0.45)] transition-all duration-300 hover:shadow-[0_30px_90px_-52px_rgba(61,56,52,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3a4d45]"
-                                        data-book={item.bookSlug}
-                                        data-artist={item.artist}
-                                        data-gallery-trigger
-                                        data-title={item.title}
-                                        data-image={sizedImageUrl(item.image, 2400)}
-                                        data-alt={item.alt}
-                                        data-book-label={galleryBookFilterLabels[item.bookSlug] ?? item.bookSlug}
-                                        data-book-href={publishedBookSlugs.has(item.bookSlug) ? `/livres/${item.bookSlug}` : undefined}
-                                        data-artist-label={item.artist}
-                                        data-date={item.date}
-                                        data-description={item.description}
-                                        aria-label={`Ouvrir la fiche de ${item.title}`}
-                                    >
-                                        <div class="relative overflow-hidden bg-[#FFFAFA]">
-                                            <Image
-                                                src={item.image}
-                                                alt={item.alt}
-                                                width={dimensions.width}
-                                                height={dimensions.height}
-                                                loading="lazy"
-                                                decoding="async"
-                                                sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
-                                                class="w-full rounded-lg object-cover transition-transform duration-700 group-hover:scale-[1.025]"
-                                            />
-                                        </div>
-                                    </button>
-                                );
-                            })
+                  Romans
+                </p>
+                <div
+                  class="flex flex-wrap gap-2"
+                  data-filter-group="book"
+                  aria-labelledby="gallery-book-filter-label"
+                >
+                  {
+                    galleryBookFilters.map((filter) => (
+                      <button
+                        type="button"
+                        data-book-filter={filter}
+                        data-filter-kind="book"
+                        data-active={filter === "all" ? "true" : "false"}
+                        class="gallery-filter inline-flex cursor-pointer items-center gap-2 rounded-md border border-ink/14 bg-paper px-3 py-2 font-sans text-[11px] font-bold tracking-[0.18em] text-ink uppercase transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
+                        aria-label={
+                          filter === "all"
+                            ? "Afficher tous les romans"
+                            : `Filtrer par ${galleryBookFilterLabels[filter]}`
                         }
-                    </div>
+                      >
+                        <span>{filter === "all" ? "Tout" : galleryBookFilterLabels[filter]}</span>
+                        <span
+                          data-filter-count
+                          class="inline-flex min-w-[1.4rem] items-center justify-center rounded-sm bg-ink/6 px-1.5 py-1 text-[9px] leading-none tracking-normal text-ink/72"
+                        >
+                          {initialBookCounts[filter] ?? 0}
+                        </span>
+                      </button>
+                    ))
+                  }
                 </div>
-            </div>
-        </section>
+              </section>
 
-        <div
-            id="gallery-modal"
-            class="pointer-events-none fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#3d3834]/72 px-4 py-4 opacity-0 transition-all duration-300 md:items-center md:py-8"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="gallery-modal-title"
-            aria-hidden="true"
-        >
-            <div data-gallery-close class="absolute inset-0"></div>
-            <div
-                class="relative z-10 my-auto w-full max-w-[min(96vw,1380px)] overflow-hidden rounded-lg border border-[#FFFAFA]/16 bg-[#FFFAFA] shadow-[0_35px_120px_-50px_rgba(61,56,52,0.6)] lg:max-h-[92vh]"
-            >
-                <button
-                    type="button"
-                    id="gallery-modal-close"
-                    class="absolute top-4 right-4 z-20 inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA]/92 font-sans text-xs font-bold tracking-[0.2em] text-[#3d3834] uppercase shadow-[0_10px_30px_-24px_rgba(61,56,52,0.55)] transition-all duration-300 hover:border-[#3a4d45]/40 hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
-                    aria-label="Fermer la popup"
+              <section class="rounded-lg border border-ink/14 bg-paper/80 p-4">
+                <p
+                  id="gallery-artist-filter-label"
+                  class="mb-3 font-sans text-[10px] font-bold tracking-[0.24em] text-ink/72 uppercase"
                 >
-                    X
-                </button>
-
+                  Artistes
+                </p>
                 <div
-                    class="grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-stretch"
+                  class="flex flex-wrap gap-2"
+                  data-filter-group="artist"
+                  aria-labelledby="gallery-artist-filter-label"
                 >
-                    <div
-                        class="relative flex min-h-[38vh] items-center justify-center overflow-hidden bg-[#3d3834] p-3 md:min-h-[48vh] md:p-4 lg:min-h-0 lg:p-5"
-                    >
-                        <div
-                            class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,250,248,0.08),transparent_56%)]"
+                  {
+                    galleryArtistFilters.map((filter) => (
+                      <button
+                        type="button"
+                        data-artist-filter={filter}
+                        data-filter-kind="artist"
+                        data-active={filter === "all" ? "true" : "false"}
+                        class="gallery-filter inline-flex cursor-pointer items-center gap-2 rounded-md border border-ink/14 bg-paper px-3 py-2 font-sans text-[11px] font-bold tracking-[0.18em] text-ink uppercase transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
+                        aria-label={
+                          filter === "all"
+                            ? "Afficher tous les artistes"
+                            : `Filtrer par ${filter}`
+                        }
+                      >
+                        <span>{filter === "all" ? "Tout" : filter}</span>
+                        <span
+                          data-filter-count
+                          class="inline-flex min-w-[1.4rem] items-center justify-center rounded-sm bg-ink/6 px-1.5 py-1 text-[9px] leading-none tracking-normal text-ink/72"
                         >
-                        </div>
-                        <div
-                            class="relative inline-flex h-full w-full max-w-full items-center justify-center overflow-hidden rounded-lg"
-                        >
-                            {
-                                firstGalleryItem && (
-                                    /* Filled in by script when opened: a src here would download while the modal is closed. */
-                                    <img
-                                        id="gallery-modal-image"
-                                        alt=""
-                                        decoding="async"
-                                        class="block max-h-[58vh] max-w-full rounded-lg object-contain md:max-h-[72vh] lg:max-h-[calc(92vh-5.5rem)]"
-                                    />
-                                )
-                            }
-                        </div>
-                    </div>
-
-                    <div
-                        class="min-h-0 overflow-y-auto p-6 md:p-8 lg:max-h-[92vh] lg:p-9"
-                    >
-                        <div class="space-y-6">
-                            <div class="space-y-4">
-                                <div
-                                    class="flex flex-wrap items-center gap-2.5 pr-12"
-                                >
-                                    <p
-                                        id="gallery-modal-artist"
-                                        class="font-sans text-[10px] font-bold tracking-[0.3em] text-[#3d3834] uppercase"
-                                    >
-                                    </p>
-                                </div>
-                                <div>
-                                    <h2
-                                        id="gallery-modal-title"
-                                        class="font-serif text-3xl leading-none text-balance md:text-4xl"
-                                    >
-                                    </h2>
-                                    <p
-                                        id="gallery-modal-description"
-                                        class="mt-4 font-sans text-sm leading-relaxed text-[#3d3834]/78 md:text-base"
-                                    >
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div
-                                class="rounded-lg border border-[#3d3834]/14 bg-[#fffaf8] p-5"
-                            >
-                                <dl
-                                    class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1"
-                                >
-                                    <div class="space-y-1">
-                                        <dt
-                                            class="font-sans text-[10px] font-bold tracking-[0.22em] text-[#3d3834]/72 uppercase"
-                                        >
-                                            Roman
-                                        </dt>
-                                        <dd
-                                            id="gallery-modal-book"
-                                            class="font-serif text-[1.55rem] leading-tight text-[#3d3834] break-words"
-                                        >
-                                        </dd>
-                                    </div>
-                                    <div class="space-y-1">
-                                        <dt
-                                            class="font-sans text-[10px] font-bold tracking-[0.22em] text-[#3d3834]/72 uppercase"
-                                        >
-                                            Artiste
-                                        </dt>
-                                        <dd
-                                            id="gallery-modal-artist-detail"
-                                            class="font-serif text-[1.45rem] leading-tight text-[#3d3834] break-words"
-                                        >
-                                        </dd>
-                                    </div>
-                                    <div
-                                        class="space-y-1 sm:col-span-2 lg:col-span-1"
-                                    >
-                                        <dt
-                                            class="font-sans text-[10px] font-bold tracking-[0.22em] text-[#3d3834]/72 uppercase"
-                                        >
-                                            Date
-                                        </dt>
-                                        <dd
-                                            id="gallery-modal-date"
-                                            class="font-serif text-[1.45rem] leading-tight text-[#3d3834]"
-                                        >
-                                        </dd>
-                                    </div>
-                                </dl>
-                            </div>
-
-                            <div class="flex flex-wrap gap-3 pt-1">
-                                <a
-                                    id="gallery-modal-link"
-                                    href="#"
-                                    class="inline-flex items-center gap-3 rounded-lg bg-[#3d3834] px-6 py-4 font-sans text-[11px] font-bold tracking-[0.24em] text-[#FFFAFA] uppercase transition-all duration-300 hover:bg-[#3a4d45]"
-                                >
-                                    Voir le roman
-                                </a>
-                            </div>
-                        </div>
-                    </div>
+                          {initialArtistCounts[filter] ?? 0}
+                        </span>
+                      </button>
+                    ))
+                  }
                 </div>
+              </section>
             </div>
-        </div>
+          </div>
+        </Card>
 
-        <script>
-            const state = { book: "all", artist: "all" };
-
-            const itemEls = Array.from(
-                document.querySelectorAll<HTMLElement>(".gallery-item"),
-            );
-            const bookButtons = Array.from(
-                document.querySelectorAll<HTMLButtonElement>("[data-book-filter]"),
-            );
-            const artistButtons = Array.from(
-                document.querySelectorAll<HTMLButtonElement>("[data-artist-filter]"),
-            );
-            const resultSummary = document.querySelector(
-                "[data-gallery-results]",
-            );
-            const resetButton = document.querySelector("[data-gallery-reset]");
-
-            const modal = document.getElementById("gallery-modal");
-            const modalImage = document.getElementById("gallery-modal-image");
-            const modalTitle = document.getElementById("gallery-modal-title");
-            const modalArtist = document.getElementById("gallery-modal-artist");
-            const modalDescription = document.getElementById(
-                "gallery-modal-description",
-            );
-            const modalBook = document.getElementById("gallery-modal-book");
-            const modalArtistDetail = document.getElementById(
-                "gallery-modal-artist-detail",
-            );
-            const modalDate = document.getElementById("gallery-modal-date");
-            const modalLink = document.getElementById("gallery-modal-link");
-            const modalCloseButtons = Array.from(
-                document.querySelectorAll("[data-gallery-close]"),
-            );
-            const modalCloseButton = document.getElementById(
-                "gallery-modal-close",
-            );
-            let lastTrigger: HTMLElement | null = null;
-
-            const getItemMatches = (bookValue: string, artistValue: string) =>
-                itemEls.filter((item) => {
-                    const matchesBook =
-                        bookValue === "all" || item.dataset.book === bookValue;
-                    const matchesArtist =
-                        artistValue === "all" ||
-                        item.dataset.artist === artistValue;
-
-                    return matchesBook && matchesArtist;
-                });
-
-            const getBookLabel = (value: string) => {
-                const button = document.querySelector(
-                    `[data-book-filter="${value}"]`,
-                );
-                const text = button?.querySelector("span");
-                return text?.textContent?.trim() ?? "Tous les romans";
-            };
-
-            const getArtistLabel = (value: string) => {
-                const button = document.querySelector(
-                    `[data-artist-filter="${value}"]`,
-                );
-                const text = button?.querySelector("span");
-                return text?.textContent?.trim() ?? "Tous les artistes";
-            };
-
-            const updateButtonState = (
-                buttons: HTMLButtonElement[],
-                activeValue: string,
-                attr: string,
-                counts: Map<string, number>,
-            ) => {
-                buttons.forEach((button) => {
-                    const value = button.getAttribute(attr);
-                    const count = value ? (counts.get(value) ?? 0) : 0;
-                    const isActive = value === activeValue;
-                    const isAvailable = isActive || count > 0;
-                    const countEl = button.querySelector("[data-filter-count]");
-
-                    button.dataset.active = String(isActive);
-                    button.dataset.available = String(isAvailable);
-                    button.disabled = !isAvailable;
-                    button.setAttribute("aria-disabled", String(!isAvailable));
-
-                    if (countEl) {
-                        countEl.textContent = String(count);
-                    }
-                });
-            };
-
-            const updateSummary = (visibleCount: number) => {
-                if (!resultSummary) {
-                    return;
-                }
-
-                const parts = [
-                    `${visibleCount} visuel${visibleCount > 1 ? "s" : ""}`,
+        <div class="w-full">
+          <div
+            id="gallery-grid"
+            class="gallery-columns columns-1 gap-4 sm:columns-2 xl:columns-4"
+          >
+            {
+              galleryItems.map((item) => {
+                const dimensions = getImageDimensions(item.image, item);
+                const bookLabel = galleryBookFilterLabels[item.bookSlug] ?? item.bookSlug;
+                const bookHref = publishedBookSlugs.has(item.bookSlug)
+                  ? `/livres/${item.bookSlug}`
+                  : "";
+                const details = [
+                  { label: "Roman", value: bookLabel },
+                  { label: "Artiste", value: item.artist },
+                  { label: "Date", value: item.date },
                 ];
 
-                if (state.book !== "all") {
-                    parts.push(getBookLabel(state.book));
-                }
-
-                if (state.artist !== "all") {
-                    parts.push(getArtistLabel(state.artist));
-                }
-
-                resultSummary.textContent = parts.join(" • ");
-            };
-
-            const applyFilters = () => {
-                const visibleItems = getItemMatches(state.book, state.artist);
-                const visibleSet = new Set(visibleItems);
-                const bookCounts = new Map<string, number>();
-                const artistCounts = new Map<string, number>();
-
-                bookButtons.forEach((button) => {
-                    const value =
-                        button.getAttribute("data-book-filter") ?? "all";
-                    bookCounts.set(
-                        value,
-                        getItemMatches(value, state.artist).length,
-                    );
-                });
-
-                artistButtons.forEach((button) => {
-                    const value =
-                        button.getAttribute("data-artist-filter") ?? "all";
-                    artistCounts.set(
-                        value,
-                        getItemMatches(state.book, value).length,
-                    );
-                });
-
-                itemEls.forEach((item) => {
-                    const visible = visibleSet.has(item);
-
-                    item.style.display = visible ? "block" : "none";
-                });
-
-                updateButtonState(
-                    bookButtons,
-                    state.book,
-                    "data-book-filter",
-                    bookCounts,
+                return (
+                  <button
+                    type="button"
+                    class="gallery-item gallery-card fade-up group relative mb-4 block w-full cursor-pointer break-inside-avoid overflow-hidden rounded-lg border border-ink/14 bg-paper shadow-[0_24px_80px_-52px_rgba(61,56,52,0.45)] transition-all duration-300 hover:shadow-[0_30px_90px_-52px_rgba(61,56,52,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
+                    data-book={item.bookSlug}
+                    data-artist={item.artist}
+                    data-lightbox-trigger="gallery-lightbox"
+                    data-lightbox-title={item.title}
+                    data-lightbox-image={sizedImageUrl(item.image, 2400)}
+                    data-lightbox-alt={item.alt}
+                    data-lightbox-eyebrow={item.artist}
+                    data-lightbox-description={item.description}
+                    data-lightbox-details={JSON.stringify(details)}
+                    data-lightbox-link-href={bookHref}
+                    data-lightbox-link-label={`Découvrir ${bookLabel}`}
+                    data-lightbox-width={dimensions.width}
+                    data-lightbox-height={dimensions.height}
+                    aria-label={`Ouvrir la fiche de ${item.title}`}
+                  >
+                    <div class="relative overflow-hidden bg-paper">
+                      <Image
+                        src={item.image}
+                        alt={item.alt}
+                        width={dimensions.width}
+                        height={dimensions.height}
+                        loading="lazy"
+                        decoding="async"
+                        sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
+                        class="w-full rounded-lg object-cover transition-transform duration-700 group-hover:scale-[1.025]"
+                      />
+                    </div>
+                  </button>
                 );
-                updateButtonState(
-                    artistButtons,
-                    state.artist,
-                    "data-artist-filter",
-                    artistCounts,
-                );
-                updateSummary(visibleItems.length);
-
-                if (resetButton instanceof HTMLButtonElement) {
-                    const hasCustomFilters =
-                        state.book !== "all" || state.artist !== "all";
-                    resetButton.disabled = !hasCustomFilters;
-                }
-            };
-
-            const openModal = (trigger: HTMLElement) => {
-                if (
-                    !modal ||
-                    !modalImage ||
-                    !modalTitle ||
-                    !modalArtist ||
-                    !modalDescription ||
-                    !modalBook ||
-                    !modalArtistDetail ||
-                    !modalDate ||
-                    !modalLink
-                ) {
-                    return;
-                }
-
-                lastTrigger = trigger;
-
-                modalImage.setAttribute("src", trigger.dataset.image ?? "");
-                modalImage.setAttribute("alt", trigger.dataset.alt ?? "");
-                modalTitle.textContent = trigger.dataset.title ?? "";
-                modalArtist.textContent = trigger.dataset.artistLabel ?? "";
-                modalDescription.textContent =
-                    trigger.dataset.description ?? "";
-                modalBook.textContent = trigger.dataset.bookLabel ?? "";
-                modalArtistDetail.textContent =
-                    trigger.dataset.artistLabel ?? "";
-                modalDate.textContent = trigger.dataset.date ?? "";
-                const bookHref = trigger.dataset.bookHref ?? "";
-                modalLink.setAttribute("href", bookHref || "#");
-                modalLink.toggleAttribute("hidden", !bookHref);
-
-                modal.classList.remove("pointer-events-none", "opacity-0");
-                modal.classList.add("opacity-100");
-                modal.setAttribute("aria-hidden", "false");
-                document.body.style.overflow = "hidden";
-                if (modalCloseButton instanceof HTMLButtonElement) {
-                    modalCloseButton.focus();
-                }
-            };
-
-            const closeModal = () => {
-                if (!modal) {
-                    return;
-                }
-
-                modal.classList.add("pointer-events-none", "opacity-0");
-                modal.classList.remove("opacity-100");
-                modal.setAttribute("aria-hidden", "true");
-                document.body.style.overflow = "";
-
-                if (lastTrigger instanceof HTMLElement) {
-                    lastTrigger.focus();
-                }
-            };
-
-            bookButtons.forEach((button) => {
-                button.addEventListener("click", () => {
-                    if (button.disabled) {
-                        return;
-                    }
-
-                    state.book =
-                        button.getAttribute("data-book-filter") ?? "all";
-                    applyFilters();
-                });
-            });
-
-            artistButtons.forEach((button) => {
-                button.addEventListener("click", () => {
-                    if (button.disabled) {
-                        return;
-                    }
-
-                    state.artist =
-                        button.getAttribute("data-artist-filter") ?? "all";
-                    applyFilters();
-                });
-            });
-
-            if (resetButton instanceof HTMLButtonElement) {
-                resetButton.addEventListener("click", () => {
-                    state.book = "all";
-                    state.artist = "all";
-                    applyFilters();
-                });
+              })
             }
+          </div>
+        </div>
+      </div>
+    </section>
 
-            itemEls.forEach((item) => {
-                item.addEventListener("click", () => openModal(item));
-            });
+    <LightboxModal id="gallery-lightbox" />
 
-            if (modalCloseButton instanceof HTMLButtonElement) {
-                modalCloseButton.addEventListener("click", closeModal);
-            }
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const state = {
+        book: params.get("roman") || "all",
+        artist: params.get("artiste") || "all",
+      };
 
-            modalCloseButtons.forEach((button) => {
-                button.addEventListener("click", closeModal);
-            });
+      const itemEls = Array.from(document.querySelectorAll<HTMLElement>(".gallery-item"));
+      const bookButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-book-filter]"));
+      const artistButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-artist-filter]"));
+      const resultSummary = document.querySelector("[data-gallery-results]");
+      const resetButton = document.querySelector<HTMLButtonElement>("[data-gallery-reset]");
 
-            document.addEventListener("keydown", (event) => {
-                if (
-                    event.key === "Escape" &&
-                    modal?.getAttribute("aria-hidden") === "false"
-                ) {
-                    closeModal();
-                }
-            });
+      const validBooks = new Set(bookButtons.map((b) => b.getAttribute("data-book-filter") ?? "all"));
+      const validArtists = new Set(artistButtons.map((b) => b.getAttribute("data-artist-filter") ?? "all"));
+      if (!validBooks.has(state.book)) state.book = "all";
+      if (!validArtists.has(state.artist)) state.artist = "all";
 
-            applyFilters();
-        </script>
+      const syncUrl = () => {
+        const nextUrl = new URL(window.location.href);
+        if (state.book === "all") nextUrl.searchParams.delete("roman");
+        else nextUrl.searchParams.set("roman", state.book);
+        if (state.artist === "all") nextUrl.searchParams.delete("artiste");
+        else nextUrl.searchParams.set("artiste", state.artist);
+        window.history.replaceState(null, "", nextUrl.toString());
+      };
 
-        <style>
-            .gallery-filter[data-filter-kind="book"][data-active="true"] {
-                background: #3a4d45;
-                border-color: #3a4d45;
-                color: #fffafa;
-            }
+      const getItemMatches = (bookValue: string, artistValue: string) =>
+        itemEls.filter((item) => {
+          const matchesBook = bookValue === "all" || item.dataset.book === bookValue;
+          const matchesArtist = artistValue === "all" || item.dataset.artist === artistValue;
+          return matchesBook && matchesArtist;
+        });
 
-            .gallery-filter[data-filter-kind="artist"][data-active="true"] {
-                background: #3d3834;
-                border-color: #3d3834;
-                color: #fffafa;
-            }
+      const getFilterLabel = (attr: string, value: string, fallback: string) => {
+        const button = document.querySelector(`[${attr}="${CSS.escape(value)}"]`);
+        return button?.querySelector("span")?.textContent?.trim() ?? fallback;
+      };
 
-            .gallery-filter {
-                line-height: 1;
-            }
+      const updateButtonState = (
+        buttons: HTMLButtonElement[],
+        activeValue: string,
+        attr: string,
+        counts: Map<string, number>,
+      ) => {
+        buttons.forEach((button) => {
+          const value = button.getAttribute(attr);
+          const count = value ? (counts.get(value) ?? 0) : 0;
+          const isActive = value === activeValue;
+          const isAvailable = isActive || count > 0;
+          const countEl = button.querySelector("[data-filter-count]");
 
-            .gallery-filter[data-available="false"] {
-                opacity: 0.35;
-                cursor: not-allowed;
-                border-style: dashed;
-            }
+          button.dataset.active = String(isActive);
+          button.dataset.available = String(isAvailable);
+          button.disabled = !isAvailable;
+          button.setAttribute("aria-disabled", String(!isAvailable));
 
-            .gallery-filter[data-available="false"] [data-filter-count] {
-                background: rgba(61, 56, 52, 0.08);
-                color: rgba(61, 56, 52, 0.38);
-            }
+          if (countEl) countEl.textContent = String(count);
+        });
+      };
 
-            .gallery-filter[data-active="true"] [data-filter-count] {
-                background: rgba(255, 250, 250, 0.14);
-                color: rgba(255, 250, 250, 0.78);
-            }
+      const updateSummary = (visibleCount: number) => {
+        if (!resultSummary) return;
+        const parts = [`${visibleCount} visuel${visibleCount > 1 ? "s" : ""}`];
+        if (state.book !== "all") {
+          parts.push(getFilterLabel("data-book-filter", state.book, "Tous les romans"));
+        }
+        if (state.artist !== "all") {
+          parts.push(getFilterLabel("data-artist-filter", state.artist, "Tous les artistes"));
+        }
+        resultSummary.textContent = parts.join(" • ");
+      };
 
-            .gallery-columns {
-                column-fill: balance;
-            }
+      const applyFilters = (updateHistory = false) => {
+        const visibleItems = getItemMatches(state.book, state.artist);
+        const visibleSet = new Set(visibleItems);
+        const bookCounts = new Map<string, number>();
+        const artistCounts = new Map<string, number>();
 
-            .gallery-card {
-                transform-origin: center top;
-            }
+        bookButtons.forEach((button) => {
+          const value = button.getAttribute("data-book-filter") ?? "all";
+          bookCounts.set(value, getItemMatches(value, state.artist).length);
+        });
 
-            .gallery-card-overlay {
-                background: linear-gradient(
-                    180deg,
-                    transparent 0%,
-                    rgba(61, 56, 52, 0.12) 24%,
-                    rgba(61, 56, 52, 0.58) 100%
-                );
-            }
-        </style>
-    </main>
+        artistButtons.forEach((button) => {
+          const value = button.getAttribute("data-artist-filter") ?? "all";
+          artistCounts.set(value, getItemMatches(state.book, value).length);
+        });
+
+        itemEls.forEach((item) => {
+          item.style.display = visibleSet.has(item) ? "block" : "none";
+        });
+
+        updateButtonState(bookButtons, state.book, "data-book-filter", bookCounts);
+        updateButtonState(artistButtons, state.artist, "data-artist-filter", artistCounts);
+        updateSummary(visibleItems.length);
+
+        if (resetButton) {
+          resetButton.disabled = state.book === "all" && state.artist === "all";
+        }
+        if (updateHistory) syncUrl();
+      };
+
+      bookButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          if (button.disabled) return;
+          state.book = button.getAttribute("data-book-filter") ?? "all";
+          applyFilters(true);
+        });
+      });
+
+      artistButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          if (button.disabled) return;
+          state.artist = button.getAttribute("data-artist-filter") ?? "all";
+          applyFilters(true);
+        });
+      });
+
+      resetButton?.addEventListener("click", () => {
+        state.book = "all";
+        state.artist = "all";
+        applyFilters(true);
+      });
+
+      applyFilters(false);
+    </script>
+
+    <style>
+      .gallery-filter[data-filter-kind="book"][data-active="true"] {
+        background: #3a4d45;
+        border-color: #3a4d45;
+        color: #fffafa;
+      }
+
+      .gallery-filter[data-filter-kind="artist"][data-active="true"] {
+        background: #3d3834;
+        border-color: #3d3834;
+        color: #fffafa;
+      }
+
+      .gallery-filter {
+        line-height: 1;
+      }
+
+      .gallery-filter[data-available="false"] {
+        opacity: 0.35;
+        cursor: not-allowed;
+        border-style: dashed;
+      }
+
+      .gallery-filter[data-available="false"] [data-filter-count] {
+        background: rgba(61, 56, 52, 0.08);
+        color: rgba(61, 56, 52, 0.38);
+      }
+
+      .gallery-filter[data-active="true"] [data-filter-count] {
+        background: rgba(255, 250, 250, 0.14);
+        color: rgba(255, 250, 250, 0.78);
+      }
+
+      .gallery-columns {
+        column-fill: balance;
+      }
+
+      .gallery-card {
+        transform-origin: center top;
+      }
+    </style>
+  </main>
 </Layout>

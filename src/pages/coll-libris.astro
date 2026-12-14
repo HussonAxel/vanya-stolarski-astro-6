@@ -24,6 +24,7 @@ const collectionMetadataCellClasses = [
 ---
 
 <Layout title="Coll'Libris - Cartes collector | Vanya Stolarski" description="Découvrez Coll’Libris, les cartes collector présentées par Vanya Stolarski : collection, visuels et aperçus interactifs pour explorer chaque carte.">
+  <link slot="head" rel="preconnect" href="https://app.printicards.fr" crossorigin />
   <main class="overflow-hidden bg-[#fffafa] text-[#3d3834]">
     <section class="coll-libris-hero relative min-h-screen px-6 pb-16 pt-32 lg:flex lg:items-center lg:pb-20 lg:pt-32">
       <div class="coll-libris-ambient pointer-events-none absolute inset-0 opacity-80"></div>
@@ -100,15 +101,25 @@ const collectionMetadataCellClasses = [
             <article id={card.id} class="min-w-0">
               <div class="collection-viewer-shell relative w-full">
                 <div class="pointer-events-none absolute inset-x-[14%] bottom-0 h-10 rounded-full bg-[#3d3834]/18 blur-2xl"></div>
-                <div class="viewer-frame collection-viewer-frame relative overflow-hidden rounded-lg border border-[#3d3834]/14 bg-[#15151d] shadow-[0_24px_70px_-38px_rgba(61,56,52,0.48)]" data-viewer-kind="collection">
-                  <iframe
-                    src={card.viewerUrl}
-                    title={"Carte interactive " + card.title}
-                    class="coll-libris-viewer collection-card-viewer block border-0"
-                    loading="lazy"
-                    allow="fullscreen; autoplay"
-                    {...iframeDisplayAttributes}
-                  ></iframe>
+                <div
+                  class="viewer-frame collection-viewer-frame relative flex items-center justify-center overflow-hidden rounded-lg border border-[#3d3834]/14 bg-[radial-gradient(circle_at_top,rgba(116,92,145,0.22),transparent_55%),#15151d] shadow-[0_24px_70px_-38px_rgba(61,56,52,0.48)]"
+                  data-viewer-kind="collection"
+                  data-viewer-src={card.viewerUrl}
+                  data-viewer-title={`Carte interactive ${card.title}`}
+                >
+                  <button
+                    type="button"
+                    data-load-viewer
+                    class="z-10 inline-flex flex-col items-center gap-3 rounded-lg border border-[#FFFAFA]/20 bg-[#FFFAFA]/10 px-6 py-4 text-center text-[#FFFAFA] backdrop-blur-sm transition-colors duration-300 hover:bg-[#FFFAFA] hover:text-[#15151d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFAFA]"
+                  >
+                    <span class="font-sans text-[10px] font-bold tracking-[0.22em] uppercase">
+                      Carte n° {card.number}
+                    </span>
+                    <span class="font-serif text-2xl leading-none">{card.title}</span>
+                    <span class="mt-1 rounded-md border border-current/25 px-3 py-1.5 font-sans text-[10px] font-bold tracking-[0.2em] uppercase">
+                      Charger l’aperçu 3D
+                    </span>
+                  </button>
                 </div>
               </div>
 
@@ -198,6 +209,25 @@ const collectionMetadataCellClasses = [
       viewer.style.transform = `scale(${viewerScale})`;
     });
   };
+
+  document.querySelectorAll<HTMLButtonElement>("[data-load-viewer]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const frame = button.closest<HTMLElement>(".viewer-frame");
+      const src = frame?.dataset.viewerSrc;
+      if (!frame || !src) return;
+
+      const iframe = document.createElement("iframe");
+      iframe.src = src;
+      iframe.title = frame.dataset.viewerTitle ?? "Carte interactive Coll'Libris";
+      iframe.className = "coll-libris-viewer collection-card-viewer block border-0";
+      iframe.setAttribute("allow", "fullscreen; autoplay");
+      iframe.setAttribute("scrolling", "no");
+
+      button.remove();
+      frame.append(iframe);
+      initialisePrinticardsViewers();
+    });
+  });
 
   let resizeRequest = 0;
   const scheduleViewerResize = () => {

@@ -1,0 +1,71 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+export type CardSurface =
+  | "paper"
+  | "warm"
+  | "ink"
+  | "forest"
+  | "gradient-warm"
+  | "gradient-ink";
+
+export type CardPadding = "none" | "sm" | "md" | "lg";
+
+interface Props extends HTMLAttributes<"div"> {
+  as?: "div" | "article" | "section" | "aside" | "a";
+  surface?: CardSurface;
+  padding?: CardPadding;
+  interactive?: boolean;
+  elevated?: boolean;
+  href?: string;
+  class?: string;
+}
+
+const {
+  as = "div",
+  surface = "paper",
+  padding = "md",
+  interactive = false,
+  elevated = true,
+  href,
+  class: className = "",
+  ...rest
+} = Astro.props;
+
+const surfaceClasses: Record<CardSurface, string> = {
+  paper: "border-ink/14 bg-paper text-ink",
+  warm: "border-ink/14 bg-paper-warm text-ink",
+  ink: "border-ink/14 bg-ink text-paper",
+  forest: "border-paper/16 bg-forest text-paper",
+  "gradient-warm":
+    "border-forest/14 bg-[linear-gradient(180deg,#f6efe9_0%,#fffaf8_100%)] text-ink",
+  "gradient-ink":
+    "border-ink/14 bg-[linear-gradient(180deg,#4b443f_0%,#3d3834_100%)] text-paper",
+};
+
+const paddingClasses: Record<CardPadding, string> = {
+  none: "",
+  sm: "p-4 md:p-5",
+  md: "p-6 md:p-8",
+  lg: "p-8 md:p-10",
+};
+
+const Tag = href ? "a" : as;
+---
+
+<Tag
+  href={href}
+  class:list={[
+    "rounded-lg border",
+    surfaceClasses[surface],
+    paddingClasses[padding],
+    elevated ? "shadow-[0_24px_80px_-48px_rgba(61,56,52,0.42)]" : "",
+    interactive
+      ? "transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-forest/40 hover:shadow-[0_34px_95px_-50px_rgba(61,56,52,0.52)]"
+      : "",
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>

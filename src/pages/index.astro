@@ -2,16 +2,46 @@
 import BookShowcase from "../components/BookShowcase.astro";
 import FeaturedBookHeroCommercial from "../components/FeaturedBookHeroCommercial.astro";
 import Reviews from "../components/Reviews.astro";
+import ServicesPreview from "../components/ServicesPreview.astro";
 import Layout from "../layouts/Layout.astro";
+import { getBookTitle, sortBooks } from "../lib/books";
+import { getBooksContent, getReviewsContent } from "../lib/content";
+import { canonicalUrl } from "../lib/seo";
+
+const [books, reviews] = await Promise.all([
+  getBooksContent(),
+  getReviewsContent(),
+]);
+const orderedBooks = sortBooks(books);
+const latestBook = orderedBooks.find((book) => book.marketing?.isLatest) ?? orderedBooks[0];
+
+const homeBooksListSchema = {
+  "@type": "ItemList",
+  name: "Romans de Vanya Stolarski",
+  numberOfItems: orderedBooks.length,
+  itemListElement: orderedBooks.map((book, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    url: canonicalUrl(`/livres/${book.slug}`),
+    name: getBookTitle(book),
+  })),
+};
 ---
 
-<Layout title="Vanya Stolarski | Romans et illustration de livres" description="Découvrez les romans de Vanya Stolarski et ses prestations d’illustration : couvertures, jaspages, pages de garde et cartographie. Livres, galerie et tarifs.">
-  <main class="overflow-hidden bg-[#FFFAFA]">
-    <FeaturedBookHeroCommercial />
+<Layout
+  title="Vanya Stolarski | Autrice de romans et illustratrice de livres"
+  description="Site officiel de Vanya Stolarski, autrice de romans fantasy, romantasy et historiques, et illustratrice de livres : résumés, éditions, avis, galerie et tarifs."
+  image={latestBook?.media.cover.src}
+  imageAlt={latestBook?.media.cover.alt}
+  structuredData={[homeBooksListSchema]}
+>
+  <main class="overflow-hidden bg-paper">
+    <FeaturedBookHeroCommercial book={latestBook} />
 
-    <BookShowcase />
+    <BookShowcase books={orderedBooks} />
 
-    <Reviews />
-    <!-- <Newsletter /> -->
+    <ServicesPreview />
+
+    <Reviews reviews={reviews} />
   </main>
 </Layout>

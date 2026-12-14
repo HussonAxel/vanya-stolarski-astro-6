@@ -1,88 +1,135 @@
 ---
-import { getCitationsContent } from "../lib/content";
+import Badge from "../components/ui/Badge.astro";
+import Button from "../components/ui/Button.astro";
+import Card from "../components/ui/Card.astro";
+import Icon from "../components/ui/Icon.astro";
+import PageHero from "../components/ui/PageHero.astro";
 import Layout from "../layouts/Layout.astro";
+import { getBookTitle } from "../lib/books";
+import { getBooksContent, getCitationsContent } from "../lib/content";
 
-const citations = await getCitationsContent();
+const [citations, books] = await Promise.all([
+  getCitationsContent(),
+  getBooksContent(),
+]);
+
+const normalize = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/œ/gi, "oe")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+const resolveBookLink = (bookTitle: string) => {
+  const target = normalize(bookTitle);
+  const matched = books.find((book) => {
+    const normalizedTitle = normalize(getBookTitle(book));
+    return target === normalizedTitle || target.includes(normalizedTitle) || normalizedTitle.includes(target);
+  });
+  return matched
+    ? { href: `/livres/${matched.slug}`, label: `Découvrir ${getBookTitle(matched)}` }
+    : { href: "/livres", label: "Voir les romans" };
+};
 
 const accents = ["#3a4d45", "#3d3834", "#8b5e3c"];
 ---
 
-<Layout title="Citations et extraits des romans | Vanya Stolarski" description="Retrouvez les citations et extraits des romans de Vanya Stolarski. Parcourez les phrases de ses livres et découvrez les titres dont elles sont issues.">
-  <main class="overflow-hidden bg-[#FFFAFA] text-[#3d3834]">
-    <section class="relative overflow-hidden bg-[#3d3834] px-6 py-24 text-[#FFFAFA]">
-      <div class="site-shell relative mt-20">
-        <div class="mt-10">
-          <div class="space-y-6">
-            <h1 class="max-w-4xl font-serif text-5xl leading-none text-balance md:text-7xl">
-              Citations et extraits des romans de Vanya Stolarski
-            </h1>
-            <p class="max-w-2xl font-sans text-base leading-relaxed text-[#FFFAFA] md:text-lg">
-              Je garde ici les phrases qui portent encore le souffle entier de mes romans.
-            </p>
-          </div>
+<Layout
+  title="Citations et extraits des romans | Vanya Stolarski"
+  description="Retrouvez les citations et extraits des romans de Vanya Stolarski. Parcourez les phrases de ses livres et découvrez les titres dont elles sont issues."
+>
+  <main class="overflow-hidden bg-paper text-ink">
+    <PageHero
+      eyebrow="Extraits"
+      title="Citations et extraits des romans de Vanya Stolarski"
+      description="Je garde ici les phrases qui portent encore le souffle entier de mes romans."
+    />
 
-        </div>
-      </div>
-    </section>
-
-    <section class="relative overflow-hidden bg-[#FFFAFA] px-6 py-20">
+    <section class="relative overflow-hidden bg-paper px-6 py-20">
       <div class="site-shell grid gap-6 lg:grid-cols-2">
         {
           citations.map((citation, index) => {
             const accent = accents[index % accents.length];
+            const bookLink = resolveBookLink(citation.bookTitle);
 
             return (
-              <article
+              <Card
+                as="article"
+                surface="paper"
+                padding="md"
                 class:list={[
-                  "section-panel fade-up group relative overflow-hidden rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] p-7 shadow-[0_24px_80px_-48px_rgba(61,56,52,0.38)] backdrop-blur-sm transition-all duration-300 md:p-8",
+                  "fade-up group relative overflow-hidden",
                   index % 3 === 0 ? "lg:col-span-2" : "",
                 ]}
               >
                 <div
                   aria-hidden="true"
-                  class="pointer-events-none absolute top-0 right-0 h-36 w-36 rounded-full blur-3xl opacity-30"
+                  class="pointer-events-none absolute top-0 right-0 h-36 w-36 rounded-full opacity-25 blur-3xl"
                   style={`background:${accent};`}
                 />
 
-                <div class="relative z-10 space-y-6">
-                  <div class="flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex flex-wrap items-center gap-3">
-                      <span class="inline-flex items-center gap-2 rounded-md border border-[#3d3834]/14 bg-[#fffaf8] px-4 py-2 font-sans text-[10px] font-bold tracking-[0.18em] text-[#3d3834] uppercase">
-                        <span class="text-[#3a4d45]">+</span>
+                <div class="relative z-10 flex h-full flex-col justify-between gap-6">
+                  <div class="space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                      <Badge variant="outline" size="md">
+                        <span class="text-forest" aria-hidden="true">+</span>
                         {citation.bookTitle}
-                      </span>
+                      </Badge>
                     </div>
 
+                    <blockquote class="max-w-4xl font-serif text-3xl leading-relaxed text-balance md:text-4xl">
+                      « {citation.quote} »
+                    </blockquote>
                   </div>
 
-                  <blockquote class="max-w-4xl font-serif text-3xl leading-relaxed text-balance md:text-4xl">
-                    "{citation.quote}"
-                  </blockquote>
+                  <div class="flex flex-wrap items-center justify-between gap-4 border-t border-ink/14 pt-5">
+                    <p class="font-sans text-[10px] font-bold tracking-[0.25em] text-forest uppercase">
+                      {citation.authorOfQuote}
+                    </p>
 
-                  <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[#3d3834]/14 pt-5">
-                    <div>
-                      <p class="font-sans text-[10px] font-bold tracking-[0.25em] text-[#3a4d45] uppercase">
-                        {citation.authorOfQuote}
-                      </p>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                      <Button
+                        variant="subtle"
+                        size="sm"
+                        data-copy-quote={`« ${citation.quote} » — ${citation.bookTitle}, Vanya Stolarski`}
+                      >
+                        <Icon name="copy" size={13} />
+                        <span data-copy-label>Copier</span>
+                      </Button>
+
+                      <Button href={bookLink.href} variant="secondary" size="sm">
+                        {bookLink.label}
+                        <Icon name="arrow-right" size={14} />
+                      </Button>
                     </div>
-
-                    <a
-                      href="/livres"
-                      class="inline-flex items-center gap-3 rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] px-5 py-3 font-sans text-[10px] font-bold tracking-[0.24em] text-[#3d3834] uppercase transition-all duration-300 hover:border-[#3a4d45]/40 hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
-                    >
-                      Voir les romans
-                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M5 12h14" />
-                        <path d="m12 5 7 7-7 7" />
-                      </svg>
-                    </a>
                   </div>
                 </div>
-              </article>
+              </Card>
             );
           })
         }
       </div>
     </section>
   </main>
+
+  <script>
+    document.querySelectorAll<HTMLButtonElement>("[data-copy-quote]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const quote = button.dataset.copyQuote;
+        const label = button.querySelector<HTMLElement>("[data-copy-label]");
+        if (!quote || !label) return;
+        try {
+          await navigator.clipboard.writeText(quote);
+          label.textContent = "Copiée";
+          window.setTimeout(() => {
+            label.textContent = "Copier";
+          }, 1800);
+        } catch {
+          label.textContent = "Erreur";
+        }
+      });
+    });
+  </script>
 </Layout>

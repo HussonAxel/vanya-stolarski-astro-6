@@ -1,9 +1,15 @@
 ---
 import { Image } from "astro:assets";
+import Badge from "../components/ui/Badge.astro";
+import Button from "../components/ui/Button.astro";
+import Card from "../components/ui/Card.astro";
+import Icon from "../components/ui/Icon.astro";
+import LightboxModal from "../components/ui/LightboxModal.astro";
+import PageHero from "../components/ui/PageHero.astro";
+import Layout from "../layouts/Layout.astro";
 import { getServicesContent } from "../lib/content";
 import { getImageDimensions } from "../lib/image-dimensions";
 import { sizedImageUrl } from "../lib/image-url";
-import Layout from "../layouts/Layout.astro";
 
 const services = await getServicesContent();
 
@@ -20,10 +26,10 @@ const getQuoteSubject = (serviceName?: string) =>
 const getQuoteMailto = (serviceName?: string) =>
   `mailto:${contact.email}?subject=${encodeURIComponent(getQuoteSubject(serviceName))}`;
 
-const commitments = [
+const highlightedCommitments = [
   {
-    title: "Univers ciblés",
-    text: "Je travaille avant tout autour de la fantasy et de la science-fiction, avec une recherche de rendu plus luxueux, plus singulier et plus éditorial.",
+    title: "Genres ouverts",
+    text: "Je peux travailler sur des projets de genres variés, avec une recherche de rendu plus luxueux, plus singulier et plus éditorial.",
   },
   {
     title: "Formats variables",
@@ -37,23 +43,8 @@ const commitments = [
   },
 ];
 
-const highlightedCommitments = commitments.map((item, index) =>
-  index === 0
-    ? {
-        ...item,
-        title: "Genres ouverts",
-        text: "Je peux travailler sur des projets de genres varies, avec une recherche de rendu plus luxueux, plus singulier et plus editorial.",
-      }
-    : item,
-);
-
 const tariffsIntro =
-  "Je propose des visuels et elements editoriaux pour des romans de genres varies, avec une recherche de luxe, de qualite et d'identite forte.";
-
-const genresSnapshot = {
-  value: "Tous",
-  label: "Genres",
-};
+  "Je propose des visuels et éléments éditoriaux pour des romans de genres variés, avec une recherche de luxe, de qualité et d'identité forte.";
 
 const process = [
   {
@@ -73,287 +64,102 @@ const process = [
   },
 ];
 
-const serviceImageDimensions: Record<string, { width: number; height: number }> =
-  {
-    "/assets/services/couvertures/cover-1.webp": { width: 1816, height: 1217 },
-    "/assets/services/couvertures/cover-2.webp": { width: 2360, height: 1657 },
-    "/assets/services/couvertures/cover-3.webp": { width: 2360, height: 1622 },
-    "/assets/services/couvertures/cover-5.webp": { width: 2360, height: 1663 },
-    "/assets/services/premades/premade.webp": { width: 2360, height: 1657 },
-    "/assets/services/premades/premade2.webp": { width: 2360, height: 1663 },
-    "/assets/services/jaspages/jaspage-five.webp": { width: 319, height: 1819 },
-    "/assets/services/jaspages/jaspage-six.webp": { width: 319, height: 1819 },
-    "/assets/services/jaspages/jaspage-seven.webp": { width: 449, height: 2551 },
-    "/assets/services/jaspages/jaspage-eight.webp": { width: 472, height: 1772 },
-    "/assets/services/jaspages/jaspage-nine.webp": { width: 378, height: 2480 },
-    "/assets/services/jaspages/jaspage-one.webp": { width: 2048, height: 2048 },
-    "/assets/services/jaspages/jaspage-two.webp": { width: 2048, height: 2048 },
-    "/assets/services/jaspages/jaspage-three.webp": { width: 2048, height: 2048 },
-    "/assets/services/jaspages/jaspage-four.webp": { width: 319, height: 2551 },
-    "/assets/services/pagedegarde/pdg1.webp": { width: 2360, height: 1578 },
-    "/assets/services/pagedegarde/pdg2.webp": { width: 3223, height: 2360 },
-    "/assets/services/pagedegarde/pdg3.webp": { width: 3041, height: 1563 },
-    "/assets/services/headers/header-eight.webp": { width: 1800, height: 2700 },
-    "/assets/services/headers/header-eleven.webp": { width: 1800, height: 2700 },
-    "/assets/services/headers/header-twelve.webp": { width: 1800, height: 2700 },
-    "/assets/services/headers/header-thirteen.webp": { width: 1800, height: 2700 },
-    "/assets/services/headers/header-fourteen.webp": { width: 1800, height: 2700 },
-    "/assets/services/headers/header-fifteen.webp": { width: 1800, height: 2700 },
-    "/assets/services/headers/header-one.webp": { width: 1640, height: 2360 },
-    "/assets/services/headers/header-three.webp": { width: 1087, height: 1625 },
-    "/assets/services/headers/header-seven.webp": { width: 1800, height: 2700 },
-    "/assets/services/headers/header-ten.webp": { width: 1800, height: 2700 },
-    "/assets/services/maps/maps-two.webp": { width: 780, height: 1196 },
-    "/assets/services/maps/maps-three.webp": { width: 3307, height: 2480 },
-    "/assets/services/maps/maps-height.webp": { width: 3543, height: 2953 },
-    "/assets/services/maps/maps-one.webp": { width: 2048, height: 2048 },
-    "/assets/services/maps/maps-four.webp": { width: 1640, height: 2360 },
-    "/assets/services/maps/maps-six.webp": { width: 2374, height: 2000 },
-    "/assets/services/maps/maps-seven.webp": { width: 1714, height: 2480 },
-    "/assets/services/illustrations/illustration-five.webp": {
-      width: 4000,
-      height: 4500,
-    },
-    "/assets/services/illustrations/illustration-six.webp": {
-      width: 1640,
-      height: 2360,
-    },
-    "/assets/services/illustrations/illustration-eight.webp": {
-      width: 1640,
-      height: 2360,
-    },
-    "/assets/services/illustrations/illustration-nine.webp": {
-      width: 1640,
-      height: 2360,
-    },
-    "/assets/services/illustrations/illustration-ten.webp": {
-      width: 1640,
-      height: 2360,
-    },
-    "/assets/services/illustrations/illustration-twelve.webp": {
-      width: 4000,
-      height: 5000,
-    },
-    "/assets/services/illustrations/illustration-thirteen.webp": {
-      width: 4000,
-      height: 4500,
-    },
-    "/assets/services/illustrations/illustration-fourteen.webp": {
-      width: 1000,
-      height: 1000,
-    },
-    "/assets/services/illustrations/illustration-sixteen.webp": {
-      width: 3000,
-      height: 3000,
-    },
-    "/assets/services/illustrations/illustration-seventeen.webp": {
-      width: 3000,
-      height: 4000,
-    },
-    "/assets/services/illustrations/illustration-eighteen.webp": {
-      width: 1273,
-      height: 1563,
-    },
-    "/assets/services/illustrations/illustration-one.webp": {
-      width: 1640,
-      height: 2360,
-    },
-    "/assets/services/illustrations/illustration-seven.webp": {
-      width: 1640,
-      height: 2360,
-    },
-    "/assets/services/illustrations/illustration-eleven.webp": {
-      width: 4000,
-      height: 5000,
-    },
-    "/assets/services/illustrations/illustration-fifteen.webp": {
-      width: 3506,
-      height: 4001,
-    },
-    "/assets/gallery/coeur-de-renard--fortune-cigarette.webp": {
-      width: 3000,
-      height: 4000,
-    },
-    "/assets/gallery/coeur-de-renard--renard-monstre.webp": {
-      width: 3000,
-      height: 4000,
-    },
-    "/assets/gallery/notre-sang-dans-lhumus-de-la-foret--scene.webp": {
-      width: 1273,
-      height: 1563,
-    },
-    "/assets/gallery/trouver-la-lune--portrait-lune.webp": {
-      width: 3000,
-      height: 3639,
-    },
-    "/assets/gallery/trouver-la-lune--portrait-neige.webp": {
-      width: 3000,
-      height: 4000,
-    },
-    "/assets/gallery/trouver-la-lune--valor.webp": {
-      width: 3062,
-      height: 4000,
-    },
-  };
-
 const firstServiceImage = services[0]?.gallery[0];
 
-const getServiceGalleryCardWidth = (src: string) => {
-  const dimensions = serviceImageDimensions[src];
-
-  if (!dimensions) {
-    return "width:min(72vw, 24rem);";
-  }
-
+const getServiceGalleryCardWidth = (img: { src: string; width?: number; height?: number }) => {
+  const dimensions = getImageDimensions(img.src, img);
   const ratio = dimensions.width / dimensions.height;
 
-  if (ratio >= 1.75) {
-    return "width:min(90vw, 42rem);";
-  }
-
-  if (ratio >= 1.2) {
-    return "width:min(82vw, 34rem);";
-  }
-
-  if (ratio >= 0.9) {
-    return "width:min(72vw, 28rem);";
-  }
-
-  if (ratio >= 0.55) {
-    return "width:min(58vw, 22rem);";
-  }
-
+  if (ratio >= 1.75) return "width:min(90vw, 42rem);";
+  if (ratio >= 1.2) return "width:min(82vw, 34rem);";
+  if (ratio >= 0.9) return "width:min(72vw, 28rem);";
+  if (ratio >= 0.55) return "width:min(58vw, 22rem);";
   return "width:min(52vw, 18rem);";
 };
 ---
 
-<Layout title="Illustration de livres : prestations et tarifs | Vanya Stolarski" description="Couvertures de livres, jaspages, pages de garde, cartographie et illustrations sur mesure : découvrez les prestations de Vanya Stolarski et demandez un devis.">
-  <main class="overflow-hidden bg-[#FFFAFA] text-[#3d3834]">
-    <!-- ─── HERO ─── -->
-    <section
-      class="relative overflow-hidden bg-[#3d3834] px-6 py-24 text-[#FFFAFA]"
+<Layout
+  title="Illustration de livres : prestations et tarifs | Vanya Stolarski"
+  description="Couvertures de livres, jaspages, pages de garde, cartographie et illustrations sur mesure : découvrez les prestations de Vanya Stolarski et demandez un devis."
+  image={firstServiceImage?.src}
+  imageAlt={firstServiceImage?.alt}
+>
+  <main class="overflow-hidden bg-paper text-ink">
+    <PageHero
+      eyebrow="Prestations & tarifs"
+      title="Illustration de livres : prestations et tarifs"
+      description={`J'habille les univers de livre comme j'approche mes romans, par regard, matière et présence. ${tariffsIntro}`}
+      gridClass="md:grid-cols-[1.12fr_0.88fr] md:items-end"
     >
-      <div class="site-shell relative mt-20">
-        <div
-          class="mt-10 grid gap-10 md:grid-cols-[1.12fr_0.88fr] md:items-end"
-        >
-          <div class="space-y-6">
-            <h1 class="max-w-5xl font-serif text-5xl leading-none text-balance md:text-7xl">
-              Illustration de livres : prestations et tarifs
-            </h1>
-            <p
-              class="max-w-2xl font-sans text-base leading-relaxed text-[#FFFAFA] md:text-lg"
-            >
-              J'habille les univers de livre comme j'approche mes romans, par regard, matiere et presence.
-              {tariffsIntro}
+      <div class="flex flex-wrap gap-3 pt-2">
+        <Button href="#services" variant="primary" size="lg">
+          Voir les tarifs
+        </Button>
+        <Button href={contact.shopUrl} variant="outline-dark" size="lg" external>
+          Boutique SumUp
+          <Icon name="arrow-up-right" size={14} />
+        </Button>
+        <Button href={getQuoteMailto()} variant="light" size="lg" data-quote-trigger>
+          Demander un devis
+        </Button>
+      </div>
+
+      <Card slot="aside" surface="paper" padding="lg" class="fade-up-onload border-paper/16">
+        <div class="grid gap-6 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2">
+          <div>
+            <p class="font-serif text-5xl text-forest">Tous</p>
+            <p class="mt-2 font-sans text-[10px] font-bold tracking-[0.25em] text-ink uppercase">
+              Genres
             </p>
-
-            <div class="flex flex-wrap gap-3 pt-2">
-              <a
-                href="#services"
-                class="inline-flex items-center gap-3 rounded-lg bg-[#3a4d45] px-7 py-4 font-sans text-[11px] font-bold tracking-[0.25em] text-[#FFFAFA] uppercase transition-all duration-300 hover:bg-[#FFFAFA] hover:text-[#3d3834]"
-              >
-                Voir les tarifs
-              </a>
-              <a
-                href={contact.shopUrl}
-                target="_blank"
-                rel="noreferrer"
-                class="inline-flex items-center gap-3 rounded-lg border border-[#FFFAFA]/16 bg-transparent px-7 py-4 font-sans text-[11px] font-bold tracking-[0.25em] text-[#FFFAFA] uppercase transition-all duration-300 hover:border-[#FFFAFA] hover:bg-[#FFFAFA] hover:text-[#3d3834]"
-              >
-                Boutique SumUp
-              </a>
-              <a
-                href={getQuoteMailto()}
-                data-quote-trigger
-                class="inline-flex items-center gap-3 rounded-lg border border-[#FFFAFA]/16 bg-[#FFFAFA] px-7 py-4 font-sans text-[11px] font-bold tracking-[0.25em] text-[#3d3834] uppercase transition-all duration-300 hover:border-[#3a4d45] hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
-              >
-                Demander un devis
-              </a>
-            </div>
           </div>
-
-          <div
-            class="section-panel fade-up-onload rounded-lg border border-[#FFFAFA]/16 bg-[#FFFAFA] p-8 backdrop-blur-sm"
-          >
-            <div
-              class="grid gap-6 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2"
-            >
-
-              <div>
-                <p class="font-serif text-5xl text-[#3a4d45]">
-                  {genresSnapshot.value}
-                </p>
-                <p
-                  class="mt-2 font-sans text-[10px] font-bold tracking-[0.25em] text-[#3d3834] uppercase"
-                >
-                  {genresSnapshot.label}
-                </p>
-              </div>
-              <div>
-                <p class="font-serif text-5xl text-[#3a4d45]">Devis</p>
-                <p
-                  class="mt-2 font-sans text-[10px] font-bold tracking-[0.25em] text-[#3d3834] uppercase"
-                >
-                  Sur mesure
-                </p>
-              </div>
-            </div>
-
-            <div
-              class="mt-8 rounded-lg border border-[#FFFAFA]/16 bg-[#FFFAFA] p-6"
-            >
-              <p
-                class="font-sans text-[10px] font-bold tracking-[0.3em] text-[#3a4d45] uppercase"
-              >
-                Contact
-              </p>
-              <div
-                class="mt-4 space-y-3 font-sans text-sm leading-relaxed text-[#3d3834]"
-              >
-                <p>
-                  Mail&nbsp;: <a
-                    href={`mailto:${contact.email}`}
-                    class="text-[#3d3834] underline underline-offset-4"
-                    >{contact.email}</a
-                  >
-                </p>
-                <p>
-                  Instagram&nbsp;: <a
-                    href={contact.instagramUrl}
-            data-contact-instagram
-                    target="_blank"
-                    rel="noreferrer"
-                    class="text-[#3d3834] underline underline-offset-4"
-                    >{contact.instagramHandle}</a
-                  >
-                </p>
-              </div>
-            </div>
+          <div>
+            <p class="font-serif text-5xl text-forest">Devis</p>
+            <p class="mt-2 font-sans text-[10px] font-bold tracking-[0.25em] text-ink uppercase">
+              Sur mesure
+            </p>
           </div>
         </div>
-      </div>
-    </section>
+
+        <div class="mt-8 rounded-lg border border-ink/12 bg-paper-warm p-6">
+          <p class="font-sans text-[10px] font-bold tracking-[0.3em] text-forest uppercase">
+            Contact
+          </p>
+          <div class="mt-4 space-y-3 font-sans text-sm leading-relaxed text-ink">
+            <p>
+              Mail&nbsp;:{" "}
+              <a href={`mailto:${contact.email}`} class="text-ink underline underline-offset-4 hover:text-forest">
+                {contact.email}
+              </a>
+            </p>
+            <p>
+              Instagram&nbsp;:{" "}
+              <a
+                href={contact.instagramUrl}
+                data-contact-instagram
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-ink underline underline-offset-4 hover:text-forest"
+              >
+                {contact.instagramHandle}
+              </a>
+            </p>
+          </div>
+        </div>
+      </Card>
+    </PageHero>
 
     <!-- ─── SERVICES ─── -->
-    <section
-      id="services"
-      class="relative overflow-hidden bg-[#FFFAFA] px-6 py-24"
-    >
+    <section id="services" class="relative overflow-hidden bg-paper px-6 py-24">
       <div class="site-shell relative space-y-6">
         <div class="max-w-3xl space-y-4">
-          <p
-            class="font-sans text-[10px] font-bold tracking-[0.35em] text-[#3a4d45] uppercase"
-          >
+          <p class="font-sans text-[10px] font-bold tracking-[0.35em] text-forest uppercase">
             Services
           </p>
           <h2 class="font-serif text-4xl leading-none text-balance md:text-6xl">
             Des prestations pensées pour donner plus de matière, plus de
             finition et plus de désir à l'objet livre.
           </h2>
-          <p
-            class="max-w-2xl font-sans text-base leading-relaxed text-[#3d3834]/78 md:text-lg"
-          >
+          <p class="max-w-2xl font-sans text-base leading-relaxed text-ink/78 md:text-lg">
             Pour toute demande personnalisée ou pour un devis, n'hésite pas à me
             contacter par mail ou via Instagram. Les tarifs affichés ici servent
             de repère selon le type de prestation.
@@ -363,48 +169,63 @@ const getServiceGalleryCardWidth = (src: string) => {
         <div class="space-y-10 pt-8 lg:space-y-12">
           {
             services.map((service) => (
-              <section class="section-panel fade-up space-y-7 overflow-hidden rounded-lg bg-[#fffdfa] p-6 md:p-8 xl:p-10">
-                {/* ── En-tête service ── */}
-                <div class="flex flex-wrap items-start justify-between gap-5 border-b border-[#3d3834]/14 pb-6">
+              <Card
+                as="section"
+                surface="warm"
+                padding="md"
+                class="fade-up space-y-7 overflow-hidden xl:p-10"
+              >
+                <div class="flex flex-wrap items-start justify-between gap-5 border-b border-ink/14 pb-6">
                   <div class="space-y-2.5">
-                    <p class="font-sans text-[10px] font-bold tracking-[0.34em] text-[#3a4d45] uppercase">
+                    <p class="font-sans text-[10px] font-bold tracking-[0.34em] text-forest uppercase">
                       {service.eyebrow}
                     </p>
-                    <h3 class="font-serif text-3xl leading-[0.95] text-[#3d3834] text-balance md:text-[2.6rem]">
+                    <h3 class="font-serif text-3xl leading-[0.95] text-ink text-balance md:text-[2.6rem]">
                       {service.name}
                     </h3>
                   </div>
                   <div class="flex flex-wrap items-center gap-3 pt-1">
                     <span
-                      class="whitespace-nowrap rounded-md px-5 py-2.5 font-sans text-[11px] font-extrabold tracking-[0.16em] uppercase shadow-[0_10px_24px_rgba(61,56,52,0.18)] ring-1 ring-[#FFFAFA]/18 md:text-xs"
+                      class="whitespace-nowrap rounded-md px-5 py-2.5 font-sans text-[11px] font-extrabold tracking-[0.16em] uppercase shadow-[0_10px_24px_rgba(61,56,52,0.18)] ring-1 ring-paper/18 md:text-xs"
                       style={`background:${service.accent}; color:#FFFAFA;`}
                     >
                       {service.price}
                     </span>
-                    <a
+                    <Button
                       href={getQuoteMailto(service.name)}
+                      variant="secondary"
+                      size="sm"
                       data-quote-trigger
                       data-quote-service={service.name}
-                      class="inline-flex items-center gap-2 whitespace-nowrap rounded-md border border-[#3d3834]/14 bg-[#FFFAFA] px-4 py-2 font-sans text-[10px] font-bold tracking-[0.2em] text-[#3d3834] uppercase transition-all duration-300 hover:border-[#3a4d45]/40 hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
                     >
                       Demander un devis
-                    </a>
+                    </Button>
                   </div>
                 </div>
 
-                {/* ── Galerie ── */}
                 <div class="service-gallery space-y-4" data-service-gallery-root>
                   <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                      <span class="inline-flex rounded-md border border-[#3d3834]/14 bg-[#fffaf8] px-3 py-1.5 font-sans text-[9px] font-bold tracking-[0.18em] text-[#3d3834]/72 uppercase">
-                        {service.gallery.length} visuels
-                      </span>
+                    <Badge variant="outline" size="sm">
+                      {service.gallery.length} visuels
+                    </Badge>
+                    <div class="flex items-center gap-2">
+                      <button
+                        type="button"
+                        data-scroll-prev
+                        aria-label={`Faire défiler ${service.name} vers la gauche`}
+                        class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-ink/14 bg-paper text-ink transition-colors duration-200 hover:border-forest hover:bg-forest hover:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
+                      >
+                        <Icon name="chevron-left" size={16} />
+                      </button>
+                      <button
+                        type="button"
+                        data-scroll-next
+                        aria-label={`Faire défiler ${service.name} vers la droite`}
+                        class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-ink/14 bg-paper text-ink transition-colors duration-200 hover:border-forest hover:bg-forest hover:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
+                      >
+                        <Icon name="chevron-right" size={16} />
+                      </button>
                     </div>
-                    <span class="inline-flex items-center gap-2 rounded-md border border-[#3d3834]/14 bg-[#fffaf8] px-3 py-1.5 font-sans text-[9px] font-bold tracking-[0.2em] text-[#3d3834]/72 uppercase">
-                      <span aria-hidden="true" class="text-sm leading-none text-[#3a4d45]">←</span>
-                      Faire défiler
-                      <span aria-hidden="true" class="text-sm leading-none text-[#3a4d45]">→</span>
-                    </span>
                   </div>
 
                   <div class="relative">
@@ -412,214 +233,122 @@ const getServiceGalleryCardWidth = (src: string) => {
                       data-service-gallery-scroller
                       class="-mx-2 flex cursor-grab gap-5 overflow-x-auto px-2 pb-4 snap-x snap-mandatory [scrollbar-width:auto] [scrollbar-color:rgba(58,77,69,0.55)_rgba(61,56,52,0.10)] active:cursor-grabbing"
                     >
-                      {service.gallery.map((img, i) => (
-                        <figure
-                          class="group relative shrink-0 snap-start"
-                          style={getServiceGalleryCardWidth(img.src)}
-                        >
-                          <button
-                            type="button"
-                            class="service-gallery-trigger block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3a4d45] focus-visible:ring-offset-4 focus-visible:ring-offset-[#fffdfa]"
-                            data-service-gallery-trigger
-                            data-image={sizedImageUrl(img.src, 2400)}
-                            data-alt={img.alt}
-                            data-title={img.label}
-                            data-service={service.name}
-                            data-eyebrow={service.eyebrow}
-                            data-price={service.price}
-                            data-description={service.description}
-                            data-format={service.format}
-                            data-universe={service.universe}
-                            data-focus={service.focus}
-                            data-width={serviceImageDimensions[img.src]?.width ?? img.width}
-                            data-height={serviceImageDimensions[img.src]?.height ?? img.height}
-                            aria-label={`Voir ${img.label} en grand`}
+                      {service.gallery.map((img) => {
+                        const dims = getImageDimensions(img.src, img);
+                        const details = [
+                          { label: "Format", value: service.format },
+                          { label: "Adapté à", value: service.universe },
+                          { label: "Focus", value: service.focus },
+                          {
+                            label: "Dimensions",
+                            value: dims.width && dims.height ? `${dims.width} x ${dims.height}px` : "Format variable",
+                          },
+                        ];
+
+                        return (
+                          <figure
+                            class="group relative shrink-0 snap-start"
+                            style={getServiceGalleryCardWidth(img)}
                           >
-                            <div
-                              class="relative flex h-[18rem] items-center justify-center overflow-hidden rounded-lg border border-[#3d3834]/14 bg-[linear-gradient(180deg,#fffdfa_0%,#f2e9e4_100%)] p-3 transition-all duration-500 sm:h-[21rem] sm:p-4 md:h-[24rem] lg:h-[27rem]"
+                            <button
+                              type="button"
+                              class="service-gallery-trigger block w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-4 focus-visible:ring-offset-paper-warm"
+                              data-lightbox-trigger="service-lightbox"
+                              data-lightbox-image={sizedImageUrl(img.src, 2400)}
+                              data-lightbox-alt={img.alt}
+                              data-lightbox-title={img.label}
+                              data-lightbox-subtitle={service.name}
+                              data-lightbox-eyebrow={service.eyebrow}
+                              data-lightbox-badge={service.price}
+                              data-lightbox-description={service.description}
+                              data-lightbox-details={JSON.stringify(details)}
+                              data-lightbox-width={dims.width}
+                              data-lightbox-height={dims.height}
+                              aria-label={`Voir ${img.label} en grand`}
                             >
-                              <Image
-                                src={img.src}
-                                alt={img.alt}
-                                width={serviceImageDimensions[img.src]?.width ?? getImageDimensions(img.src, img).width}
-                                height={serviceImageDimensions[img.src]?.height ?? getImageDimensions(img.src, img).height}
-                                class="h-full w-full rounded-md object-contain transition-transform duration-500 group-hover:scale-[1.02]"
-                                loading={i === 0 ? "eager" : "lazy"}
-                                decoding="async"
-                                sizes="(min-width: 1024px) 42vw, 90vw"
-                              />
-                              <span class="absolute bottom-4 left-4 inline-flex rounded-md border border-[#FFFAFA]/20 bg-[#3d3834]/78 px-3 py-1.5 font-sans text-[9px] font-bold tracking-[0.22em] text-[#FFFAFA] uppercase backdrop-blur-sm">
-                                {img.label}
-                              </span>
-                            </div>
-                          </button>
-                        </figure>
-                      ))}
+                              <div class="relative flex h-[18rem] items-center justify-center overflow-hidden rounded-lg border border-ink/14 bg-[linear-gradient(180deg,#fffdfa_0%,#f2e9e4_100%)] p-3 transition-all duration-500 sm:h-[21rem] sm:p-4 md:h-[24rem] lg:h-[27rem]">
+                                <Image
+                                  src={img.src}
+                                  alt={img.alt}
+                                  width={dims.width}
+                                  height={dims.height}
+                                  class="h-full w-full rounded-md object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                                  loading="lazy"
+                                  decoding="async"
+                                  sizes="(min-width: 1024px) 42vw, 90vw"
+                                />
+                                <Badge variant="overlay-dark" size="sm" class="absolute bottom-4 left-4">
+                                  {img.label}
+                                </Badge>
+                              </div>
+                            </button>
+                          </figure>
+                        );
+                      })}
                     </div>
 
                     <div class="pointer-events-none mt-2 flex items-center gap-3 px-2 md:hidden">
-                      <span class="font-sans text-[9px] font-bold tracking-[0.2em] text-[#3d3834]/72 uppercase">
+                      <span class="font-sans text-[9px] font-bold tracking-[0.2em] text-ink/72 uppercase">
                         Glisser
                       </span>
-                      <div class="relative h-px flex-1 overflow-hidden rounded-full bg-[#3d3834]/10">
-                        <span class="absolute inset-y-0 left-0 w-16 rounded-full bg-[#3a4d45]/28"></span>
+                      <div class="relative h-px flex-1 overflow-hidden rounded-full bg-ink/10">
+                        <span class="absolute inset-y-0 left-0 w-16 rounded-full bg-forest/28"></span>
                       </div>
-                      <span aria-hidden="true" class="font-serif text-lg leading-none text-[#3a4d45]/72">→</span>
+                      <span aria-hidden="true" class="font-serif text-lg leading-none text-forest/72">→</span>
                     </div>
-
                   </div>
                 </div>
 
-                {/* ── Infos compactes ── */}
-                <div class="grid gap-6 border-t border-[#3d3834]/14 pt-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)] lg:items-start lg:gap-8">
+                <div class="grid gap-6 border-t border-ink/14 pt-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)] lg:items-start lg:gap-8">
                   <div class="space-y-4">
-                    <p class="max-w-2xl font-sans text-[0.98rem] leading-8 text-[#3d3834]/72">
+                    <p class="max-w-2xl font-sans text-[0.98rem] leading-8 text-ink/75">
                       {service.description}
                     </p>
                     <div class="flex flex-wrap gap-2">
                       {service.tags.map((tag) => (
-                        <span class="rounded-md border border-[#3d3834]/14 bg-[#fffaf8] px-3 py-1 font-sans text-[9px] font-bold tracking-[0.16em] text-[#3d3834]/72 uppercase">
-                          {tag}
-                        </span>
+                        <Badge variant="outline" size="sm">{tag}</Badge>
                       ))}
                     </div>
                   </div>
                   <div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-                    <div class="rounded-lg border border-[#3d3834]/14 bg-[#fffaf8] px-4 py-4">
-                      <p class="font-sans text-[9px] font-bold tracking-[0.2em] text-[#3d3834]/72 uppercase">
+                    <div class="rounded-lg border border-ink/14 bg-paper px-4 py-4">
+                      <p class="font-sans text-[9px] font-bold tracking-[0.2em] text-ink/72 uppercase">
                         Format
                       </p>
-                      <p class="mt-2 font-serif text-[1.35rem] leading-tight text-[#3d3834]">
+                      <p class="mt-2 font-serif text-[1.35rem] leading-tight text-ink">
                         {service.format}
                       </p>
                     </div>
-                    <div class="rounded-lg border border-[#3d3834]/14 bg-[#fffaf8] px-4 py-4">
-                      <p class="font-sans text-[9px] font-bold tracking-[0.2em] text-[#3d3834]/72 uppercase">
+                    <div class="rounded-lg border border-ink/14 bg-paper px-4 py-4">
+                      <p class="font-sans text-[9px] font-bold tracking-[0.2em] text-ink/72 uppercase">
                         Adapté à
                       </p>
-                      <p class="mt-2 font-serif text-[1.35rem] leading-tight text-[#3d3834]">
+                      <p class="mt-2 font-serif text-[1.35rem] leading-tight text-ink">
                         {service.universe}
                       </p>
                     </div>
-                    <div class="rounded-lg border border-[#3d3834]/14 bg-[#fffaf8] px-4 py-4">
-                      <p class="font-sans text-[9px] font-bold tracking-[0.2em] text-[#3d3834]/72 uppercase">
+                    <div class="rounded-lg border border-ink/14 bg-paper px-4 py-4">
+                      <p class="font-sans text-[9px] font-bold tracking-[0.2em] text-ink/72 uppercase">
                         Focus
                       </p>
-                      <p class="mt-2 font-serif text-[1.35rem] leading-tight text-[#3d3834]">
+                      <p class="mt-2 font-serif text-[1.35rem] leading-tight text-ink">
                         {service.focus}
                       </p>
                     </div>
                   </div>
                 </div>
-              </section>
+              </Card>
             ))
           }
         </div>
       </div>
     </section>
 
-    <div
-      id="service-gallery-modal"
-      class="pointer-events-none fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-[#3d3834]/74 px-4 py-4 opacity-0 transition-all duration-300 md:items-center md:py-8"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="service-gallery-modal-title"
-      aria-hidden="true"
-    >
-      <div data-service-gallery-close class="absolute inset-0"></div>
-      <div class="relative z-10 my-auto w-full max-w-[min(96vw,1380px)] overflow-hidden rounded-lg border border-[#FFFAFA]/16 bg-[#FFFAFA] shadow-[0_35px_120px_-50px_rgba(61,56,52,0.6)] lg:max-h-[92vh]">
-        <button
-          type="button"
-          id="service-gallery-modal-close"
-          class="absolute top-4 right-4 z-20 inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA]/92 font-sans text-xs font-bold tracking-[0.2em] text-[#3d3834] uppercase shadow-[0_10px_30px_-24px_rgba(61,56,52,0.55)] transition-all duration-300 hover:border-[#3a4d45]/40 hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
-          aria-label="Fermer la popup"
-        >
-          X
-        </button>
-
-        <div class="grid lg:grid-cols-[minmax(0,1fr)_390px] lg:items-stretch">
-          <div class="relative flex min-h-[40vh] items-center justify-center overflow-hidden bg-[#3d3834] px-4 py-16 md:min-h-[54vh] md:px-6 lg:min-h-0 lg:px-8 lg:py-8">
-            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,250,248,0.08),transparent_56%)]"></div>
-            <div class="relative flex w-full items-center justify-center">
-              <button
-                type="button"
-                id="service-gallery-modal-prev"
-                class="absolute left-0 top-1/2 z-10 inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#FFFAFA]/16 bg-[#FFFAFA]/10 font-sans text-lg text-[#FFFAFA] backdrop-blur-sm transition-all duration-300 hover:bg-[#FFFAFA] hover:text-[#3d3834] disabled:pointer-events-none disabled:opacity-30"
-                aria-label="Image précédente"
-              >
-                ‹
-              </button>
-              <div class="relative inline-flex max-h-[78vh] w-full max-w-full items-center justify-center overflow-hidden rounded-lg">
-                {
-                  firstServiceImage && (
-                    /* Filled in by script when opened: a src here would download while the modal is closed. */
-                    <img
-                      id="service-gallery-modal-image"
-                      alt=""
-                      decoding="async"
-                      class="block max-h-[68vh] max-w-full rounded-lg object-contain transition-opacity duration-200 md:max-h-[74vh] lg:max-h-[calc(92vh-8rem)]"
-                    />
-                  )
-                }
-              </div>
-              <button
-                type="button"
-                id="service-gallery-modal-next"
-                class="absolute right-0 top-1/2 z-10 inline-flex h-11 w-11  items-center justify-center rounded-lg border border-[#FFFAFA]/16 bg-[#FFFAFA]/10 font-sans text-lg text-[#FFFAFA] backdrop-blur-sm transition-all duration-300 hover:bg-[#FFFAFA] hover:text-[#3d3834] disabled:pointer-events-none disabled:opacity-30"
-                aria-label="Image suivante"
-              >
-                ›
-              </button>
-            </div>
-          </div>
-
-          <div class="min-h-0 overflow-y-auto p-6 md:p-8 lg:max-h-[92vh] lg:p-9">
-            <div class="space-y-6">
-              <div class="space-y-4">
-                <div class="flex flex-wrap items-center gap-2.5 pr-12">
-                  <p id="service-gallery-modal-eyebrow" class="font-sans text-[10px] font-bold tracking-[0.3em] text-[#3a4d45] uppercase"></p>
-                  <span id="service-gallery-modal-price" class="inline-flex rounded-md border border-[#3d3834]/14 bg-[#fffaf8] px-3 py-1.5 font-sans text-[9px] font-bold tracking-[0.22em] text-[#3d3834]/72 uppercase"></span>
-                </div>
-                <div>
-                  <h2 id="service-gallery-modal-title" class="font-serif text-3xl leading-none text-[#3d3834] text-balance md:text-4xl"></h2>
-                  <p id="service-gallery-modal-service" class="mt-3 font-sans text-sm font-bold tracking-[0.2em] text-[#3d3834]/72 uppercase"></p>
-                  <p id="service-gallery-modal-description" class="mt-4 font-sans text-sm leading-relaxed text-[#3d3834]/78 md:text-base"></p>
-                </div>
-              </div>
-
-              <div class="rounded-lg border border-[#3d3834]/14 bg-[#fffaf8] p-5">
-                <p class="font-sans text-[10px] font-bold tracking-[0.22em] text-[#3d3834]/72 uppercase">
-                  Détails
-                </p>
-                <dl class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-                  <div class="space-y-1">
-                    <dt class="font-sans text-[10px] font-bold tracking-[0.22em] text-[#3d3834]/72 uppercase">Format</dt>
-                    <dd id="service-gallery-modal-format" class="font-serif text-[1.45rem] leading-tight text-[#3d3834] break-words"></dd>
-                  </div>
-                  <div class="space-y-1">
-                    <dt class="font-sans text-[10px] font-bold tracking-[0.22em] text-[#3d3834]/72 uppercase">Adapté à</dt>
-                    <dd id="service-gallery-modal-universe" class="font-serif text-[1.45rem] leading-tight text-[#3d3834] break-words"></dd>
-                  </div>
-                  <div class="space-y-1">
-                    <dt class="font-sans text-[10px] font-bold tracking-[0.22em] text-[#3d3834]/72 uppercase">Focus</dt>
-                    <dd id="service-gallery-modal-focus" class="font-serif text-[1.45rem] leading-tight text-[#3d3834] break-words"></dd>
-                  </div>
-                  <div class="space-y-1">
-                    <dt class="font-sans text-[10px] font-bold tracking-[0.22em] text-[#3d3834]/72 uppercase">Dimensions</dt>
-                    <dd id="service-gallery-modal-dimensions" class="font-serif text-[1.35rem] leading-tight text-[#3d3834]"></dd>
-                  </div>
-                </dl>
-              </div>
-
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <LightboxModal id="service-lightbox" detailsHeading="Détails" />
 
     <dialog
       id="quote-dialog"
-      class="m-auto w-[min(92vw,30rem)] rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] p-0 text-[#3d3834] shadow-[0_35px_120px_-50px_rgba(61,56,52,0.6)] backdrop:bg-[#3d3834]/74"
+      class="site-lightbox m-auto w-[min(92vw,30rem)] rounded-lg border border-ink/14 bg-paper p-0 text-ink shadow-[0_35px_120px_-50px_rgba(61,56,52,0.6)]"
       aria-labelledby="quote-dialog-title"
       data-email={contact.email}
     >
@@ -627,98 +356,78 @@ const getServiceGalleryCardWidth = (src: string) => {
         <button
           type="button"
           data-quote-close
-          class="absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#3d3834]/14 bg-[#FFFAFA] font-sans text-xs font-bold text-[#3d3834] transition-all duration-300 hover:border-[#3a4d45]/40 hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
+          class="absolute top-4 right-4 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-ink/14 bg-paper text-ink transition-all duration-300 hover:border-forest/40 hover:bg-forest hover:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
           aria-label="Fermer"
         >
-          X
+          <Icon name="close" size={16} />
         </button>
 
         <div class="space-y-3 pr-10">
-          <p class="font-sans text-[10px] font-bold tracking-[0.3em] text-[#3a4d45] uppercase">
+          <p class="font-sans text-[10px] font-bold tracking-[0.3em] text-forest uppercase">
             Demander un devis
           </p>
           <h2 id="quote-dialog-title" class="font-serif text-3xl leading-none text-balance">
             Écris-moi pour en parler
           </h2>
-          <p id="quote-dialog-service" class="hidden font-sans text-sm text-[#3d3834]/72"></p>
+          <p id="quote-dialog-service" class="hidden font-sans text-sm text-ink/72"></p>
         </div>
 
-        <div class="flex items-center justify-between gap-3 rounded-lg border border-[#3d3834]/14 bg-[#fffdfa] px-4 py-3">
+        <div class="flex items-center justify-between gap-3 rounded-lg border border-ink/14 bg-paper-warm px-4 py-3">
           <span class="truncate font-sans text-sm font-semibold">{contact.email}</span>
-          <button
-            type="button"
-            data-quote-copy
-            class="shrink-0 rounded-md border border-[#3d3834]/14 px-3 py-1.5 font-sans text-[9px] font-bold tracking-[0.18em] uppercase transition-all duration-300 hover:border-[#3a4d45]/40 hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
-          >
+          <Button variant="subtle" size="sm" data-quote-copy class="shrink-0">
             Copier
-          </button>
+          </Button>
         </div>
 
         <div class="grid gap-3">
-          <a
-            href={getQuoteMailto()}
-            data-quote-mailto
-            class="inline-flex items-center justify-center rounded-lg bg-[#3a4d45] px-6 py-3.5 font-sans text-[10px] font-bold tracking-[0.22em] text-[#FFFAFA] uppercase transition-all duration-300 hover:bg-[#3d3834]"
-          >
+          <Button href={getQuoteMailto()} variant="primary" size="md" data-quote-mailto>
             Ouvrir ma messagerie
-          </a>
-          <a
-            href="#"
-            data-quote-gmail
-            target="_blank"
-            rel="noreferrer"
-            class="inline-flex items-center justify-center rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] px-6 py-3.5 font-sans text-[10px] font-bold tracking-[0.22em] text-[#3d3834] uppercase transition-all duration-300 hover:border-[#3a4d45]/40 hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
-          >
+          </Button>
+          <Button href="#" variant="secondary" size="md" external data-quote-gmail>
             Écrire depuis Gmail
-          </a>
-          <a
+          </Button>
+          <Button
             href={contact.instagramUrl}
+            variant="secondary"
+            size="md"
+            external
             data-contact-instagram
-            target="_blank"
-            rel="noreferrer"
-            class="inline-flex items-center justify-center rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] px-6 py-3.5 font-sans text-[10px] font-bold tracking-[0.22em] text-[#3d3834] uppercase transition-all duration-300 hover:border-[#3a4d45]/40 hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
           >
             Écrire sur Instagram
-          </a>
+          </Button>
         </div>
       </div>
     </dialog>
 
     <!-- ─── PROCESSUS & ENGAGEMENTS ─── -->
-    <section class="relative overflow-hidden bg-[#FFFAFA] px-6 py-24">
+    <section class="relative overflow-hidden bg-paper px-6 py-24">
       <div class="site-shell relative grid gap-8 xl:grid-cols-[minmax(0,1.04fr)_minmax(23rem,0.96fr)] xl:items-start">
-        <div
-          class="section-panel fade-up overflow-hidden rounded-lg border border-[#3d3834]/14 bg-[linear-gradient(180deg,#4b443f_0%,#3d3834_100%)] p-8 text-[#FFFAFA] shadow-[0_30px_90px_-52px_rgba(61,56,52,0.46)] md:p-10 xl:p-12"
-        >
-          <p
-            class="font-sans text-[10px] font-bold tracking-[0.35em] text-[#9bb9ad] uppercase"
-          >
+        <Card surface="gradient-ink" padding="lg" class="fade-up overflow-hidden xl:p-12">
+          <p class="font-sans text-[10px] font-bold tracking-[0.35em] text-sage uppercase">
             Comment ça se passe
           </p>
           <h2 class="mt-5 max-w-4xl font-serif text-4xl leading-[0.94] text-balance md:text-5xl xl:text-[4.1rem]">
             Une base claire pour discuter du besoin, du rendu et du bon niveau
             de personnalisation.
           </h2>
-          <p
-            class="mt-6 max-w-2xl font-sans text-base leading-8 text-[#FFFAFA]/86 md:text-[1.02rem]"
-          >
+          <p class="mt-6 max-w-2xl font-sans text-base leading-8 text-paper/86 md:text-[1.02rem]">
             Certains tarifs sont fixes, d'autres passent par un devis. Dans tous
             les cas, l'idée est de cadrer la demande avec précision pour que le
             visuel final soit cohérent avec ton univers de livre.
           </p>
 
-          <div class="mt-10 space-y-3 border-t border-[#FFFAFA]/16 pt-8 md:mt-12 md:pt-9">
+          <div class="mt-10 space-y-3 border-t border-paper/16 pt-8 md:mt-12 md:pt-9">
             {
               process.map((item) => (
-                <div class="grid gap-4 rounded-lg border border-[#FFFAFA]/16 bg-[#FFFAFA]/[0.04] px-4 py-4 md:grid-cols-[auto_1fr] md:items-start md:px-5">
-                  <span class="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#9bb9ad]/35 bg-[#9bb9ad]/10 font-serif text-2xl text-[#9bb9ad]">
+                <div class="grid gap-4 rounded-lg border border-paper/16 bg-paper/[0.04] px-4 py-4 md:grid-cols-[auto_1fr] md:items-start md:px-5">
+                  <span class="inline-flex h-12 w-12 items-center justify-center rounded-full border border-sage/35 bg-sage/10 font-serif text-2xl text-sage">
                     {item.step}
                   </span>
                   <div class="space-y-2">
-                    <p class="font-sans text-[10px] font-bold tracking-[0.3em] text-[#FFFAFA]/82 uppercase">
+                    <p class="font-sans text-[10px] font-bold tracking-[0.3em] text-paper/82 uppercase">
                       {item.title}
                     </p>
-                    <p class="font-sans text-sm leading-7 text-[#FFFAFA]/88 md:text-[0.98rem]">
+                    <p class="font-sans text-sm leading-7 text-paper/88 md:text-[0.98rem]">
                       {item.text}
                     </p>
                   </div>
@@ -726,36 +435,32 @@ const getServiceGalleryCardWidth = (src: string) => {
               ))
             }
           </div>
-        </div>
+        </Card>
 
         <div class="grid auto-rows-fr gap-4 md:grid-cols-2">
           {
             highlightedCommitments.map((item, index) => (
-              <article
+              <Card
+                as="article"
+                surface={index === 2 ? "gradient-warm" : "paper"}
+                padding="md"
                 class:list={[
-                  "section-panel fade-up flex h-full flex-col rounded-lg border p-7 shadow-[0_20px_70px_-45px_rgba(61,56,52,0.28)] backdrop-blur-sm md:p-8",
-                  index === 2
-                    ? "border-[#3a4d45]/14 bg-[linear-gradient(180deg,#f6efe9_0%,#fffaf8_100%)] md:col-span-2"
-                    : "border-[#3d3834]/14 bg-[#FFFAFA]",
+                  "fade-up flex h-full flex-col",
+                  index === 2 ? "md:col-span-2" : "",
                 ]}
               >
-                <h3 class="max-w-[11ch] font-serif text-[2.35rem] leading-[0.92] text-[#3d3834] text-balance">
+                <h3 class="max-w-[11ch] font-serif text-[2.35rem] leading-[0.92] text-ink text-balance">
                   {item.title}
                 </h3>
-                <p class="mt-5 max-w-[26rem] font-sans text-[1rem] leading-8 text-[#3d3834]/84">
+                <p class="mt-5 max-w-[26rem] font-sans text-[1rem] leading-8 text-ink/84">
                   {item.text}
                 </p>
-                {
-                  item.actionLabel && item.actionHref && (
-                    <a
-                      href={item.actionHref}
-                      class="mt-auto inline-flex w-fit items-center gap-3 rounded-lg border border-[#3a4d45]/14 bg-[#FFFAFA] px-5 py-3.5 font-sans text-[11px] font-bold tracking-[0.18em] text-[#3d3834] uppercase shadow-[0_14px_34px_-26px_rgba(61,56,52,0.35)] transition-all duration-300 hover:border-[#3a4d45]/40 hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
-                    >
-                      {item.actionLabel}
-                    </a>
-                  )
-                }
-              </article>
+                {item.actionLabel && item.actionHref && (
+                  <Button href={item.actionHref} variant="secondary" size="md" class="mt-auto w-fit pt-3">
+                    {item.actionLabel}
+                  </Button>
+                )}
+              </Card>
             ))
           }
         </div>
@@ -763,50 +468,41 @@ const getServiceGalleryCardWidth = (src: string) => {
     </section>
 
     <!-- ─── CTA FINAL ─── -->
-    <section class="relative overflow-hidden bg-[#FFFAFA] px-6 py-24">
-      <div class="site-shell relative mt-20">
-        <div
-          class="section-panel fade-up rounded-lg border border-[#3d3834]/14 bg-[#3d3834] px-8 py-10 text-[#FFFAFA] shadow-[0_26px_90px_-55px_rgba(61,56,52,0.45)] md:px-10 md:py-12"
-        >
+    <section class="relative overflow-hidden bg-paper px-6 pb-24">
+      <div class="site-shell relative">
+        <Card surface="ink" padding="lg" class="fade-up md:px-10 md:py-12">
           <div class="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
             <div>
-              <p
-                class="font-sans text-[10px] font-bold tracking-[0.35em] text-[#9bb9ad] uppercase"
-              >
+              <p class="font-sans text-[10px] font-bold tracking-[0.35em] text-sage uppercase">
                 Demande personnalisée
               </p>
               <h2 class="mt-4 font-serif text-4xl leading-none text-balance md:text-5xl">
                 Pour toute demande personnalisée ou pour un devis, écris-moi
                 directement.
               </h2>
-              <p
-                class="mt-4 max-w-2xl font-sans text-base leading-relaxed text-[#FFFAFA]"
-              >
+              <p class="mt-4 max-w-2xl font-sans text-base leading-relaxed text-paper">
                 Mail&nbsp;: {contact.email}<br />
                 Instagram&nbsp;: {contact.instagramHandle}
               </p>
             </div>
 
             <div class="flex flex-wrap gap-3 lg:justify-end">
-              <a
-                href={getQuoteMailto()}
-                data-quote-trigger
-                class="inline-flex items-center gap-3 rounded-lg bg-[#3a4d45] px-7 py-4 font-sans text-[11px] font-bold tracking-[0.25em] text-[#FFFAFA] uppercase transition-all duration-300 hover:bg-[#FFFAFA] hover:text-[#3d3834]"
-              >
+              <Button href={getQuoteMailto()} variant="primary" size="lg" data-quote-trigger>
                 Envoyer un mail
-              </a>
-              <a
+              </Button>
+              <Button
                 href={contact.instagramUrl}
-            data-contact-instagram
-                target="_blank"
-                rel="noreferrer"
-                class="inline-flex items-center gap-3 rounded-lg border border-[#FFFAFA]/16 bg-[#FFFAFA] px-7 py-4 font-sans text-[11px] font-bold tracking-[0.25em] text-[#3d3834] uppercase transition-all duration-300 hover:border-[#3a4d45] hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
+                variant="light"
+                size="lg"
+                external
+                data-contact-instagram
               >
                 Ouvrir Instagram
-              </a>
+                <Icon name="arrow-up-right" size={14} />
+              </Button>
             </div>
           </div>
-        </div>
+        </Card>
       </div>
     </section>
   </main>
@@ -834,283 +530,20 @@ const getServiceGalleryCardWidth = (src: string) => {
 </style>
 
 <script>
-  const serviceGalleryTriggers = Array.from(
-    document.querySelectorAll<HTMLElement>("[data-service-gallery-trigger]")
-  );
+  document.querySelectorAll<HTMLElement>("[data-service-gallery-root]").forEach((root) => {
+    const scroller = root.querySelector<HTMLElement>("[data-service-gallery-scroller]");
+    const prevBtn = root.querySelector<HTMLButtonElement>("[data-scroll-prev]");
+    const nextBtn = root.querySelector<HTMLButtonElement>("[data-scroll-next]");
+    if (!scroller) return;
 
-  const serviceGalleryModal = document.getElementById("service-gallery-modal");
-  const serviceGalleryModalImage = document.getElementById(
-    "service-gallery-modal-image"
-  );
-  const serviceGalleryModalTitle = document.getElementById(
-    "service-gallery-modal-title"
-  );
-  const serviceGalleryModalService = document.getElementById(
-    "service-gallery-modal-service"
-  );
-  const serviceGalleryModalEyebrow = document.getElementById(
-    "service-gallery-modal-eyebrow"
-  );
-  const serviceGalleryModalPrice = document.getElementById(
-    "service-gallery-modal-price"
-  );
-  const serviceGalleryModalDescription = document.getElementById(
-    "service-gallery-modal-description"
-  );
-  const serviceGalleryModalFormat = document.getElementById(
-    "service-gallery-modal-format"
-  );
-  const serviceGalleryModalUniverse = document.getElementById(
-    "service-gallery-modal-universe"
-  );
-  const serviceGalleryModalFocus = document.getElementById(
-    "service-gallery-modal-focus"
-  );
-  const serviceGalleryModalDimensions = document.getElementById(
-    "service-gallery-modal-dimensions"
-  );
-  const serviceGalleryModalClose = document.getElementById(
-    "service-gallery-modal-close"
-  );
-  const serviceGalleryModalPrev = document.getElementById(
-    "service-gallery-modal-prev"
-  );
-  const serviceGalleryModalNext = document.getElementById(
-    "service-gallery-modal-next"
-  );
-  const serviceGalleryModalCloseTargets = Array.from(
-    document.querySelectorAll("[data-service-gallery-close]")
-  );
-  const serviceGalleryRoots = Array.from(
-    document.querySelectorAll<HTMLElement>("[data-service-gallery-root]")
-  );
-  const serviceGalleryScrollers = Array.from(
-    document.querySelectorAll<HTMLElement>("[data-service-gallery-scroller]")
-  );
+    const scrollByStep = (direction: number) => {
+      const step = Math.max(scroller.clientWidth * 0.72, 280);
+      scroller.scrollBy({ left: direction * step, behavior: "smooth" });
+    };
 
-  let currentServiceGalleryIndex = -1;
-  let lastServiceGalleryTrigger: HTMLElement | null = null;
+    prevBtn?.addEventListener("click", () => scrollByStep(-1));
+    nextBtn?.addEventListener("click", () => scrollByStep(1));
 
-  const updateServiceGalleryNavigation = () => {
-    const hasItems = serviceGalleryTriggers.length > 1;
-
-    if (serviceGalleryModalPrev instanceof HTMLButtonElement) {
-      serviceGalleryModalPrev.disabled = !hasItems;
-    }
-
-    if (serviceGalleryModalNext instanceof HTMLButtonElement) {
-      serviceGalleryModalNext.disabled = !hasItems;
-    }
-  };
-
-  const renderServiceGalleryModal = (index: number) => {
-    const trigger = serviceGalleryTriggers[index];
-
-    if (
-      !(trigger instanceof HTMLElement) ||
-      !(serviceGalleryModalImage instanceof HTMLImageElement) ||
-      !(serviceGalleryModalTitle instanceof HTMLElement) ||
-      !(serviceGalleryModalService instanceof HTMLElement) ||
-      !(serviceGalleryModalEyebrow instanceof HTMLElement) ||
-      !(serviceGalleryModalPrice instanceof HTMLElement) ||
-      !(serviceGalleryModalDescription instanceof HTMLElement) ||
-      !(serviceGalleryModalFormat instanceof HTMLElement) ||
-      !(serviceGalleryModalUniverse instanceof HTMLElement) ||
-      !(serviceGalleryModalFocus instanceof HTMLElement) ||
-      !(serviceGalleryModalDimensions instanceof HTMLElement)
-    ) {
-      return;
-    }
-
-    currentServiceGalleryIndex = index;
-
-    const width = Number(trigger.dataset.width ?? 0);
-    const height = Number(trigger.dataset.height ?? 0);
-
-    const fullSrc = trigger.dataset.image ?? "";
-    const thumb = trigger.querySelector("img");
-    const modalImage = serviceGalleryModalImage;
-
-    // Changing src keeps the previous picture on screen until the new file
-    // arrives. Show the already-loaded thumbnail at once, or hide the image
-    // until it loads, then swap in the large version.
-    if (thumb?.complete && thumb.naturalWidth > 0) {
-      modalImage.style.opacity = "";
-      modalImage.src = thumb.currentSrc;
-    } else {
-      modalImage.style.opacity = "0";
-      modalImage.src = fullSrc;
-    }
-
-    if (fullSrc && modalImage.src !== fullSrc) {
-      const fullImage = new Image();
-      fullImage.src = fullSrc;
-      fullImage
-        .decode()
-        .then(() => {
-          if (currentServiceGalleryIndex === index) {
-            modalImage.src = fullSrc;
-          }
-        })
-        .catch(() => {});
-    }
-    serviceGalleryModalImage.alt = trigger.dataset.alt ?? "";
-    // A 0 width/height attribute collapses the image, so drop unknown sizes.
-    if (width && height) {
-      serviceGalleryModalImage.width = width;
-      serviceGalleryModalImage.height = height;
-    } else {
-      serviceGalleryModalImage.removeAttribute("width");
-      serviceGalleryModalImage.removeAttribute("height");
-    }
-
-    serviceGalleryModalTitle.textContent = trigger.dataset.title ?? "";
-    serviceGalleryModalService.textContent = trigger.dataset.service ?? "";
-    serviceGalleryModalEyebrow.textContent = trigger.dataset.eyebrow ?? "";
-    serviceGalleryModalPrice.textContent = trigger.dataset.price ?? "";
-    serviceGalleryModalDescription.textContent =
-      trigger.dataset.description ?? "";
-    serviceGalleryModalFormat.textContent = trigger.dataset.format ?? "";
-    serviceGalleryModalUniverse.textContent = trigger.dataset.universe ?? "";
-    serviceGalleryModalFocus.textContent = trigger.dataset.focus ?? "";
-    serviceGalleryModalDimensions.textContent =
-      width && height ? `${width} x ${height}px` : "Format variable";
-
-    updateServiceGalleryNavigation();
-  };
-
-  const openServiceGalleryModal = (index: number) => {
-    if (!serviceGalleryModal || index < 0 || index >= serviceGalleryTriggers.length) {
-      return;
-    }
-
-    const trigger = serviceGalleryTriggers[index];
-
-    if (!(trigger instanceof HTMLElement)) {
-      return;
-    }
-
-    lastServiceGalleryTrigger = trigger;
-    renderServiceGalleryModal(index);
-
-    serviceGalleryModal.classList.remove("pointer-events-none", "opacity-0");
-    serviceGalleryModal.classList.add("opacity-100");
-    serviceGalleryModal.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-
-    if (serviceGalleryModalClose instanceof HTMLButtonElement) {
-      serviceGalleryModalClose.focus();
-    }
-  };
-
-  const closeServiceGalleryModal = () => {
-    if (!serviceGalleryModal) {
-      return;
-    }
-
-    serviceGalleryModal.classList.add("pointer-events-none", "opacity-0");
-    serviceGalleryModal.classList.remove("opacity-100");
-    serviceGalleryModal.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-
-    if (lastServiceGalleryTrigger instanceof HTMLElement) {
-      lastServiceGalleryTrigger.focus();
-    }
-  };
-
-  const moveServiceGallery = (direction: number) => {
-    if (!serviceGalleryTriggers.length) {
-      return;
-    }
-
-    const nextIndex =
-      (currentServiceGalleryIndex + direction + serviceGalleryTriggers.length) %
-      serviceGalleryTriggers.length;
-
-    renderServiceGalleryModal(nextIndex);
-  };
-
-  serviceGalleryTriggers.forEach((trigger, index) => {
-    trigger.addEventListener("click", () => openServiceGalleryModal(index));
-  });
-
-  serviceGalleryModalImage?.addEventListener("load", () => {
-    if (serviceGalleryModalImage instanceof HTMLImageElement) {
-      serviceGalleryModalImage.style.opacity = "";
-    }
-  });
-
-  if (serviceGalleryModalClose instanceof HTMLButtonElement) {
-    serviceGalleryModalClose.addEventListener("click", closeServiceGalleryModal);
-  }
-
-  if (serviceGalleryModalPrev instanceof HTMLButtonElement) {
-    serviceGalleryModalPrev.addEventListener("click", () => moveServiceGallery(-1));
-  }
-
-  if (serviceGalleryModalNext instanceof HTMLButtonElement) {
-    serviceGalleryModalNext.addEventListener("click", () => moveServiceGallery(1));
-  }
-
-  serviceGalleryModalCloseTargets.forEach((target) => {
-    target.addEventListener("click", closeServiceGalleryModal);
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (serviceGalleryModal?.getAttribute("aria-hidden") !== "false") {
-      return;
-    }
-
-    if (event.key === "Escape") {
-      closeServiceGalleryModal();
-    }
-
-    if (event.key === "ArrowLeft") {
-      moveServiceGallery(-1);
-    }
-
-    if (event.key === "ArrowRight") {
-      moveServiceGallery(1);
-    }
-  });
-
-  const syncServiceGalleryScrollbar = (
-    scroller: HTMLElement,
-    thumb: HTMLElement
-  ) => {
-    const maxScroll = scroller.scrollWidth - scroller.clientWidth;
-
-    if (maxScroll <= 0) {
-      thumb.style.width = "100%";
-      thumb.style.transform = "translateX(0)";
-      return;
-    }
-
-    const visibleRatio = scroller.clientWidth / scroller.scrollWidth;
-    const thumbRatio = Math.min(Math.max(visibleRatio, 0.16), 0.72);
-    const maxThumbTravel = 100 - thumbRatio * 100;
-    const progress = scroller.scrollLeft / maxScroll;
-
-    thumb.style.width = `${thumbRatio * 100}%`;
-    thumb.style.transform = `translateX(${maxThumbTravel * progress}%)`;
-  };
-
-  serviceGalleryRoots.forEach((root) => {
-    const scroller = root.querySelector("[data-service-gallery-scroller]");
-    const thumb = root.querySelector("[data-service-gallery-scrollbar-thumb]");
-
-    if (!(scroller instanceof HTMLElement) || !(thumb instanceof HTMLElement)) {
-      return;
-    }
-
-    const updateThumb = () => syncServiceGalleryScrollbar(scroller, thumb);
-
-    updateThumb();
-    scroller.addEventListener("scroll", updateThumb, { passive: true });
-    window.addEventListener("resize", updateThumb);
-  });
-
-  serviceGalleryScrollers.forEach((scroller) => {
     let isMouseDown = false;
     let startX = 0;
     let startScrollLeft = 0;
@@ -1118,10 +551,7 @@ const getServiceGalleryCardWidth = (src: string) => {
     let suppressClick = false;
 
     scroller.addEventListener("mousedown", (event) => {
-      if (!(event.target instanceof Element) || event.button !== 0) {
-        return;
-      }
-
+      if (!(event.target instanceof Element) || event.button !== 0) return;
       isMouseDown = true;
       dragged = false;
       startX = event.clientX;
@@ -1130,29 +560,16 @@ const getServiceGalleryCardWidth = (src: string) => {
     });
 
     scroller.addEventListener("mousemove", (event) => {
-      if (!isMouseDown) {
-        return;
-      }
-
+      if (!isMouseDown) return;
       const deltaX = event.clientX - startX;
-
-      if (Math.abs(deltaX) > 6) {
-        dragged = true;
-      }
-
-      if (!dragged) {
-        return;
-      }
-
+      if (Math.abs(deltaX) > 6) dragged = true;
+      if (!dragged) return;
       event.preventDefault();
       scroller.scrollLeft = startScrollLeft - deltaX;
     });
 
     const endDrag = () => {
-      if (!isMouseDown) {
-        return;
-      }
-
+      if (!isMouseDown) return;
       isMouseDown = false;
       suppressClick = dragged;
       dragged = false;
@@ -1165,15 +582,12 @@ const getServiceGalleryCardWidth = (src: string) => {
     scroller.addEventListener(
       "click",
       (event) => {
-        if (!suppressClick) {
-          return;
-        }
-
+        if (!suppressClick) return;
         event.preventDefault();
         event.stopPropagation();
         suppressClick = false;
       },
-      true
+      true,
     );
   });
 
@@ -1206,9 +620,7 @@ const getServiceGalleryCardWidth = (src: string) => {
         quoteGmail.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(quoteEmail)}&su=${encodeURIComponent(subject)}`;
       }
 
-      if (quoteCopy) {
-        quoteCopy.textContent = "Copier";
-      }
+      if (quoteCopy) quoteCopy.textContent = "Copier";
 
       quoteDialog.showModal();
     };
@@ -1225,9 +637,7 @@ const getServiceGalleryCardWidth = (src: string) => {
     });
 
     quoteDialog.addEventListener("click", (event) => {
-      if (event.target === quoteDialog) {
-        quoteDialog.close();
-      }
+      if (event.target === quoteDialog) quoteDialog.close();
     });
 
     quoteCopy?.addEventListener("click", async () => {

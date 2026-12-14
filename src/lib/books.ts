@@ -74,6 +74,7 @@ export type BookPageModel = {
 
 export const getBookTitle = (book: Book) => book.identity.title;
 export const getBookTome = (book: Book) => book.identity.tome;
+export const getBookSaga = (book: Book) => book.identity.saga;
 export const getBookSeries = (book: Book) => book.identity.series;
 export const getBookGenres = (book: Book) => book.identity.genres;
 export const getBookAccent = (book: Book) => book.identity.accent;
@@ -104,8 +105,44 @@ export const sortExternalLinks = (links: ExternalLink[] = []) =>
 export const getBookBySlug = (slug: string, allBooks: Book[] = []) =>
   allBooks.find((book) => book.slug === slug);
 
-export const getRelatedBooks = (book: Book, allBooks: Book[], limit = 2) =>
-  allBooks.filter((entry) => entry.slug !== book.slug).slice(0, limit);
+const BOOK_DISPLAY_ORDER = [
+  "trouver-la-lune",
+  "coeur-de-renard-tome-2",
+  "coeur-de-renard",
+  "fous-papillons",
+];
+
+export const sortBooks = (books: Book[]): Book[] =>
+  [...books].sort((left, right) => {
+    const leftIndex = BOOK_DISPLAY_ORDER.indexOf(left.slug);
+    const rightIndex = BOOK_DISPLAY_ORDER.indexOf(right.slug);
+    const safeLeft = leftIndex === -1 ? Number.MAX_SAFE_INTEGER : leftIndex;
+    const safeRight = rightIndex === -1 ? Number.MAX_SAFE_INTEGER : rightIndex;
+    return safeLeft - safeRight;
+  });
+
+export const getRelatedBooks = (book: Book, allBooks: Book[], limit = 2) => {
+  const candidates = allBooks.filter((entry) => entry.slug !== book.slug);
+  const currentTitle = book.identity.title.toLowerCase();
+  const currentSaga = book.identity.saga?.toLowerCase();
+
+  // Prioritize sibling volumes from the same title/saga before other books.
+  const prioritized = [...candidates].sort((left, right) => {
+    const leftSameSeries =
+      left.identity.title.toLowerCase() === currentTitle ||
+      (currentSaga && left.identity.saga?.toLowerCase() === currentSaga)
+        ? 0
+        : 1;
+    const rightSameSeries =
+      right.identity.title.toLowerCase() === currentTitle ||
+      (currentSaga && right.identity.saga?.toLowerCase() === currentSaga)
+        ? 0
+        : 1;
+    return leftSameSeries - rightSameSeries;
+  });
+
+  return prioritized.slice(0, limit);
+};
 
 export const toBookGalleryItems = (images: MediaImage[] = []): BookGalleryItem[] =>
   images.map((image) => ({

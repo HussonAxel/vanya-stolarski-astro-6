@@ -1,8 +1,13 @@
 ---
 import { getReviewsContent } from "../lib/content";
-import { amazonReviewSources } from "../data/reviews";
+import { amazonReviewSources, type Review } from "../data/reviews";
+import Icon from "./ui/Icon.astro";
 
-const reviews = await getReviewsContent();
+interface Props {
+  reviews?: Review[];
+}
+
+const reviews = Astro.props.reviews ?? (await getReviewsContent());
 const featuredReviews = reviews.slice(0, 8);
 const totalLabel = String(featuredReviews.length).padStart(2, "0");
 
@@ -35,32 +40,31 @@ const averageRating = totalRatings
 
       <a href="/reviews" class="reviews-all-link">
         Voir tous les avis
-        <svg
-          aria-hidden="true"
-          xmlns="http://www.w3.org/2000/svg"
-          width="15"
-          height="15"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M5 12h14" />
-          <path d="m12 5 7 7-7 7" />
-        </svg>
+        <Icon name="arrow-right" size={15} strokeWidth={1.8} />
       </a>
     </div>
 
     <div class="reviews-layout">
       <aside class="reviews-summary" aria-label="Note moyenne sur Amazon">
         {totalRatings > 0 && (
-          <div>
-            <p class="reviews-summary-label">Note moyenne</p>
-            <p class="font-serif text-4xl mt-2">{averageRating.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / 5</p>
-            <p class="reviews-summary-count">{totalRatings} évaluations sur Amazon</p>
-          </div>
+          <>
+            <div>
+              <p class="reviews-summary-label">Note moyenne Amazon</p>
+              <p class="reviews-score">
+                {averageRating.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+              </p>
+              <div class="reviews-summary-stars" role="img" aria-label={`${averageRating.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sur 5`}>
+                {Array.from({ length: 5 }).map(() => (
+                  <Icon name="star" size={15} />
+                ))}
+              </div>
+              <p class="reviews-summary-count">{totalRatings} évaluations vérifiées</p>
+            </div>
+            <a href="/reviews" class="reviews-read-link">
+              Détail par livre
+              <Icon name="arrow-right" size={13} strokeWidth={1.8} />
+            </a>
+          </>
         )}
       </aside>
 
@@ -103,21 +107,7 @@ const averageRating = totalRatings
                   </div>
                   <a href={review.link} target="_blank" rel="noopener noreferrer" class="reviews-read-link" aria-label={`Lire l’avis de ${review.author} sur Amazon`}>
                     Lire sur Amazon
-                    <svg
-                      aria-hidden="true"
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <path d="M5 12h14" />
-                      <path d="m12 5 7 7-7 7" />
-                    </svg>
+                    <Icon name="arrow-right" size={14} strokeWidth={1.8} />
                   </a>
                 </div>
               </article>
@@ -154,9 +144,7 @@ const averageRating = totalRatings
               data-reviews-prev
               aria-label="Avis précédent"
             >
-              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m15 18-6-6 6-6" />
-              </svg>
+              <Icon name="chevron-left" size={16} strokeWidth={1.8} />
             </button>
             <button
               type="button"
@@ -164,9 +152,7 @@ const averageRating = totalRatings
               data-reviews-next
               aria-label="Avis suivant"
             >
-              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m9 18 6-6-6-6" />
-              </svg>
+              <Icon name="chevron-right" size={16} strokeWidth={1.8} />
             </button>
           </div>
         </div>
@@ -615,12 +601,8 @@ const averageRating = totalRatings
 
     if (track && slides.length && previousButton && nextButton) {
       let firstVisible = 0;
-      let timer: number | undefined;
-      let autoplayEnabled = false;
-      let isHovering = false;
-      let isFocused = false;
-      let isInView = false;
       let settleTimer: number | undefined;
+      let scrollFrame = 0;
 
       const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -673,31 +655,19 @@ const averageRating = totalRatings
         }, 120);
       };
 
+      const scheduleRender = () => {
+        if (scrollFrame) return;
+        scrollFrame = window.requestAnimationFrame(() => {
+          scrollFrame = 0;
+          render();
+        });
+      };
+
       const announce = () => {
         if (status) status.textContent = `Avis ${firstVisible + 1} sur ${slides.length}`;
       };
 
-      const stopTimer = () => {
-        if (timer !== undefined) window.clearInterval(timer);
-        timer = undefined;
-      };
-
-      const syncTimer = () => {
-        stopTimer();
-        if (!autoplayEnabled || !isInView || reduceMotion.matches || isHovering || isFocused) return;
-        timer = window.setInterval(() => {
-          scrollToSlide(isAtEnd() ? 0 : firstVisible + 1);
-        }, 5000);
-      };
-
-      // Any manual navigation ends autoplay for good, so the reader keeps control.
-      const takeControl = () => {
-        autoplayEnabled = false;
-        stopTimer();
-      };
-
       const goTo = (index: number) => {
-        takeControl();
         scrollToSlide(index);
         window.setTimeout(announce, 400);
       };
@@ -706,41 +676,8 @@ const averageRating = totalRatings
       nextButton.addEventListener("click", () => goTo(firstVisible + 1));
       dots.forEach((dot, index) => dot.addEventListener("click", () => goTo(index)));
 
-      track.addEventListener("pointerdown", takeControl);
-      track.addEventListener("wheel", (event) => {
-        if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) takeControl();
-      }, { passive: true });
-      track.addEventListener("scroll", render, { passive: true });
-
-      carousel.addEventListener("mouseenter", () => {
-        isHovering = true;
-        syncTimer();
-      });
-      carousel.addEventListener("mouseleave", () => {
-        isHovering = false;
-        syncTimer();
-      });
-      carousel.addEventListener("focusin", () => {
-        isFocused = true;
-        syncTimer();
-      });
-      carousel.addEventListener("focusout", (event) => {
-        if (event.relatedTarget instanceof Node && carousel.contains(event.relatedTarget)) return;
-        isFocused = false;
-        syncTimer();
-      });
-
-      new ResizeObserver(render).observe(track);
-
-      const viewObserver = new IntersectionObserver(
-        ([entry]) => {
-          isInView = entry.isIntersecting;
-          syncTimer();
-        },
-        { threshold: 0.3 },
-      );
-      viewObserver.observe(carousel);
-      reduceMotion.addEventListener("change", syncTimer);
+      track.addEventListener("scroll", scheduleRender, { passive: true });
+      new ResizeObserver(scheduleRender).observe(track);
 
       render();
     }

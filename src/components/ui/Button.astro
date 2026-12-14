@@ -1,0 +1,102 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+export type ButtonVariant =
+  | "primary"
+  | "ink"
+  | "secondary"
+  | "outline-dark"
+  | "light"
+  | "subtle"
+  | "link";
+
+export type ButtonSize = "sm" | "md" | "lg";
+
+interface Props extends HTMLAttributes<"button"> {
+  href?: string;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  fullWidth?: boolean;
+  external?: boolean;
+  download?: boolean | string;
+  target?: string;
+  rel?: string;
+  class?: string;
+}
+
+const {
+  href,
+  variant = "primary",
+  size = "md",
+  fullWidth = false,
+  external = false,
+  download,
+  target,
+  rel,
+  type = "button",
+  class: className = "",
+  ...rest
+} = Astro.props;
+
+const baseClasses =
+  "inline-flex items-center justify-center gap-2.5 font-sans font-bold uppercase transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45";
+
+const variantClasses: Record<ButtonVariant, string> = {
+  primary:
+    "rounded-lg bg-forest text-paper hover:bg-forest-dark",
+  ink:
+    "rounded-lg bg-ink text-paper hover:bg-forest",
+  secondary:
+    "rounded-lg border border-ink/14 bg-paper text-ink hover:border-forest/40 hover:bg-forest hover:text-paper",
+  "outline-dark":
+    "rounded-lg border border-paper/18 bg-transparent text-paper hover:border-paper hover:bg-paper hover:text-ink focus-visible:ring-paper focus-visible:ring-offset-ink",
+  light:
+    "rounded-lg border border-paper/16 bg-paper text-ink hover:border-forest hover:bg-forest hover:text-paper focus-visible:ring-paper focus-visible:ring-offset-ink",
+  subtle:
+    "rounded-md border border-ink/14 bg-paper text-ink hover:border-forest/40 hover:text-forest",
+  link:
+    "w-fit border-b border-forest/25 pb-1.5 text-forest hover:border-forest hover:text-forest-dark rounded-none px-0 py-0",
+};
+
+const sizeClasses: Record<ButtonSize, string> = {
+  sm: "px-4 py-2 text-[10px] tracking-[0.2em]",
+  md: "px-5 py-3.5 text-[10px] tracking-[0.22em]",
+  lg: "px-7 py-4 text-[11px] tracking-[0.24em]",
+};
+
+const computedClass = [
+  baseClasses,
+  variantClasses[variant],
+  variant !== "link" ? sizeClasses[size] : "text-[11px] tracking-[0.2em]",
+  fullWidth ? "w-full justify-between" : "",
+  className,
+]
+  .filter(Boolean)
+  .join(" ");
+
+const resolvedTarget = target ?? (external ? "_blank" : undefined);
+const resolvedRel = rel ?? (external ? "noopener noreferrer" : undefined);
+---
+
+{
+  href ? (
+    <a
+      href={href}
+      target={resolvedTarget}
+      rel={resolvedRel}
+      download={download === true ? "" : download || undefined}
+      class={computedClass}
+      {...(rest as HTMLAttributes<"a">)}
+    >
+      <slot />
+    </a>
+  ) : (
+    <button
+      type={type}
+      class={computedClass}
+      {...rest}
+    >
+      <slot />
+    </button>
+  )
+}

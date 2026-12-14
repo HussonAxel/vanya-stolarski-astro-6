@@ -1,284 +1,89 @@
 ---
-import BookCardGallery from "../../components/BookCardGallery.astro";
-import { getBooksContent, getLatestBookContent } from "../../lib/content";
-import {
-  getBookAccent,
-  getBookChapterOneHref,
-  getBookCoverGalleryItems,
-  getBookGenres,
-  getBookPages,
-  getBookReleaseDate,
-  getBookShortDescription,
-  getBookStatus,
-  getBookStatusLabel,
-  getBookTitle,
-  getBookTome,
-  getPrimaryStoreLink,
-} from "../../lib/books";
+import BookCard from "../../components/BookCard.astro";
+import Button from "../../components/ui/Button.astro";
+import Card from "../../components/ui/Card.astro";
+import Icon from "../../components/ui/Icon.astro";
+import PageHero from "../../components/ui/PageHero.astro";
 import Layout from "../../layouts/Layout.astro";
+import { getBooksContent } from "../../lib/content";
+import {
+  getBookReleaseDate,
+  getBookTitle,
+  sortBooks,
+} from "../../lib/books";
+import { canonicalUrl } from "../../lib/seo";
 
 const books = await getBooksContent();
-const latestBook = await getLatestBookContent();
+const latestBook = books.find((book) => book.marketing?.isLatest) ?? books[0];
+const orderedBooks = sortBooks(books);
 
-const bookOrder = [
-  "trouver-la-lune",
-  "coeur-de-renard-tome-2",
-  "coeur-de-renard",
-  "fous-papillons",
-];
-
-const orderedBooks = [...books].sort((left, right) => {
-  const leftIndex = bookOrder.indexOf(left.slug);
-  const rightIndex = bookOrder.indexOf(right.slug);
-  const safeLeftIndex = leftIndex === -1 ? Number.MAX_SAFE_INTEGER : leftIndex;
-  const safeRightIndex =
-    rightIndex === -1 ? Number.MAX_SAFE_INTEGER : rightIndex;
-
-  return safeLeftIndex - safeRightIndex;
-});
+const collectionSchema = {
+  "@type": "CollectionPage",
+  "@id": `${canonicalUrl("/livres")}#collection`,
+  name: "Romans de Vanya Stolarski",
+  url: canonicalUrl("/livres"),
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: orderedBooks.length,
+    itemListElement: orderedBooks.map((book, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: canonicalUrl(`/livres/${book.slug}`),
+      name: getBookTitle(book),
+    })),
+  },
+};
 ---
 
-<Layout title="Romans de Vanya Stolarski | Livres et éditions" description="Explorez les romans de Vanya Stolarski : présentations, genres, couvertures, éditions, premiers chapitres et liens d’achat réunis dans la bibliothèque.">
-  <main class="bg-[#FFFAFA] text-[#3d3834]">
-    <section
-      class="relative overflow-hidden bg-[#3d3834] px-6 py-24 text-[#FFFAFA]"
+<Layout
+  title="Romans de Vanya Stolarski | Livres, résumés et éditions"
+  description="Explorez les romans de Vanya Stolarski : résumés, genres, couvertures, éditions reliées et brochées, premiers chapitres et liens d’achat réunis dans la bibliothèque."
+  image={latestBook?.media.cover.src}
+  imageAlt={latestBook?.media.cover.alt}
+  structuredData={[collectionSchema]}
+>
+  <main class="bg-paper text-ink">
+    <PageHero
+      eyebrow="Bibliothèque"
+      title="Les romans de Vanya Stolarski"
+      description="Les histoires vivent ici, cruelles et douces à la fois, garnies de leur plus bel écrin deluxe. Vous y trouverez tant des récits historiques que fantastiques."
+      gridClass="md:grid-cols-[1.3fr_0.7fr] md:items-end"
     >
-      <div class="site-shell relative flex flex-col gap-10">
-        <div class="mt-20 grid gap-10 md:grid-cols-[1.3fr_0.7fr] md:items-end">
-          <div class="space-y-6">
-            <h1
-              class="max-w-4xl font-serif text-5xl leading-none text-balance md:text-7xl"
-            >
-              Les romans de Vanya Stolarski
-            </h1>
-            <p
-              class="max-w-2xl font-sans text-base leading-relaxed text-[#FFFAFA] md:text-lg"
-            >
-              Les histoires vivent ici, cruelles et douces à la fois, garnies de leur plus bel écrin deluxe. Vous y trouverez tant des récits historiques que fantastiques.
-            </p>
-          </div>
-
-          <div
-            class="fade-up-onload rounded-lg border border-[#FFFAFA]/16 bg-[#FFFAFA] p-8 backdrop-blur-sm"
-          >
-            <div class="grid gap-6">
-
-              <div>
-                <p class="font-serif text-5xl text-[#3a4d45]">
-                  {getBookReleaseDate(latestBook)}
-                </p>
-                <p
-                  class="mt-2 font-sans text-[10px] font-bold tracking-[0.25em] text-[#3d3834] uppercase"
-                >
-                  Dernière parution
-                </p>
-              </div>
-            </div>
-            <a
-              href={`/livres/${latestBook.slug}`}
-              class="mt-8 inline-flex w-full items-center justify-between gap-3 rounded-lg border border-[#3d3834]/14 px-4 py-3 font-sans text-[11px] font-bold tracking-[0.2em] text-[#3d3834] uppercase transition-all duration-300 hover:border-[#3a4d45]/40 hover:text-[#3a4d45]"
-              aria-label={`Ouvrir la fiche de ${getBookTitle(latestBook)}`}
-            >
-              Voir {getBookTitle(latestBook)}
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M5 12h14"></path>
-                <path d="m12 5 7 7-7 7"></path>
-              </svg>
-            </a>
-          </div>
+      <Card slot="aside" surface="paper" padding="lg" class="fade-up-onload border-paper/16">
+        <div class="space-y-2">
+          <p class="font-serif text-5xl text-forest">
+            {getBookReleaseDate(latestBook)}
+          </p>
+          <p class="font-sans text-[10px] font-bold tracking-[0.25em] text-ink uppercase">
+            Dernière parution
+          </p>
         </div>
-      </div>
-    </section>
+        <Button
+          href={`/livres/${latestBook.slug}`}
+          variant="subtle"
+          size="md"
+          fullWidth
+          class="mt-8"
+          aria-label={`Ouvrir la fiche de ${getBookTitle(latestBook)}`}
+        >
+          Voir {getBookTitle(latestBook)}
+          <Icon name="arrow-right" size={14} />
+        </Button>
+      </Card>
+    </PageHero>
 
     <section class="px-6 py-24">
       <div class="site-shell">
         <div class="grid gap-10 lg:grid-cols-3">
           {
-            orderedBooks.map((book, index) => {
-              const title = getBookTitle(book);
-              const description = getBookShortDescription(book);
-              const pages = getBookPages(book);
-              const status = getBookStatus(book);
-              const chapterOneHref = getBookChapterOneHref(book);
-              const storeLink = getPrimaryStoreLink(book);
-
-              return (
-                <article class="fade-up group flex h-full flex-col overflow-hidden rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] shadow-[0_24px_80px_-40px_rgba(61,56,52,0.45)]">
-                  <div
-                    class="relative overflow-hidden"
-                    style={`background:${getBookAccent(book)};`}
-                  >
-                    <BookCardGallery
-                      items={getBookCoverGalleryItems(book)}
-                      title={`Galerie ${title}`}
-                      href={`/livres/${book.slug}`}
-                      linkLabel={`Ouvrir la fiche de ${title}`}
-                    >
-                      <div
-                        slot="overlay"
-                        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#3d3834]/90 via-[#3d3834]/55 via-30% to-transparent to-65%"
-                      />
-                      <div
-                        slot="overlay"
-                        class="pointer-events-none absolute right-5 bottom-5 left-5 flex items-end justify-between gap-4"
-                      >
-                        <div>
-                          <p class="font-sans text-[10px] font-bold tracking-[0.3em] text-[#FFFAFA] uppercase">
-                            {book.identity.series}
-                          </p>
-                          <h2 class="mt-2 font-serif text-3xl text-[#FFFAFA] text-balance">
-                            {title}
-                          </h2>
-                        </div>
-                        <span class="rounded-md border border-[#FFFAFA]/20 bg-[#FFFAFA] px-3 py-1 font-sans text-[10px] font-bold tracking-[0.25em] text-[#3d3834] uppercase">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                      </div>
-                    </BookCardGallery>
-                  </div>
-
-                  <div class="flex flex-1 flex-col gap-6 p-8">
-                    <div class="flex flex-wrap gap-2">
-                      {getBookGenres(book).map((genre) => (
-                        <span class="rounded-md border border-[#3d3834]/14 bg-[#FFFAFA] px-3 py-1 font-sans text-[10px] font-bold tracking-[0.12em] text-[#3d3834] uppercase">
-                          {genre}
-                        </span>
-                      ))}
-                    </div>
-
-                    {["coeur-de-renard", "coeur-de-renard-tome-2"].includes(
-                      book.slug,
-                    ) ? (
-                      <div class="font-sans text-md text-center leading-relaxed text-[#3d3834]/78">
-                        {description
-                          .split("\n")
-                          .filter(Boolean)
-                          .map((line) => (
-                            <p class="py-1.5">{line}</p>
-                          ))}
-                      </div>
-                    ) : (
-                      <p class="font-sans text-md text-center leading-relaxed whitespace-pre-line text-[#3d3834]/78">
-                        {description}
-                      </p>
-                    )}
-
-                    <div class="mt-auto flex flex-col gap-6">
-                      <div class="grid grid-cols-3 gap-3 border-y border-[#3d3834]/14 py-5">
-                        <div>
-                          <p class="font-serif text-[1.7rem] leading-none md:text-[1.85rem]">
-                            {pages ?? "—"}
-                          </p>
-                          <p class="font-sans text-[10px] font-bold tracking-[0.2em] text-[#3d3834] uppercase">
-                            Pages
-                          </p>
-                        </div>
-
-                        <div>
-                          <p class="font-serif text-[1.55rem] leading-none md:text-[1.7rem]">
-                            {getBookStatusLabel(status)}
-                          </p>
-                          <p class="font-sans text-[10px] font-bold tracking-[0.2em] text-[#3d3834] uppercase">
-                            Statut
-                          </p>
-                        </div>
-                        <div>
-                          <p class="font-serif text-[1.55rem] leading-none md:text-[1.7rem]">
-                            {getBookTome(book).replace("Tome ", "T")}
-                          </p>
-                          <p class="font-sans text-[10px] font-bold tracking-[0.2em] text-[#3d3834] uppercase">
-                            Format
-                          </p>
-                        </div>
-                      </div>
-
-                      <div class="flex flex-col gap-4">
-                        <a
-                          href={`/livres/${book.slug}`}
-                          class="inline-flex w-full items-center justify-between gap-3 rounded-lg bg-[#3d3834] px-6 py-3 font-sans text-[11px] font-bold tracking-[0.25em] text-[#FFFAFA] uppercase transition-all duration-300"
-                        >
-                          Ouvrir la fiche
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          >
-                            <path d="M5 12h14" />
-                            <path d="m12 5 7 7-7 7" />
-                          </svg>
-                        </a>
-
-                        {storeLink && (
-                          <a
-                            href={storeLink.href}
-                            target="_blank"
-                            rel="noreferrer"
-                            class="inline-flex w-full items-center justify-between gap-3 rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] px-6 py-3 font-sans text-[11px] font-bold tracking-[0.25em] text-[#3d3834] uppercase transition-all duration-300 hover:border-[#3a4d45]/40 hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
-                          >
-                            {storeLink.label}
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="14"
-                              height="14"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                            >
-                              <path d="M7 7h10v10" />
-                              <path d="M7 17 17 7" />
-                            </svg>
-                          </a>
-                        )}
-
-                        {chapterOneHref && (
-                          <a
-                            href={chapterOneHref}
-                            download
-                            class="inline-flex w-full items-center justify-between gap-3 rounded-lg border border-[#3d3834]/14 bg-[#FFFAFA] px-6 py-3 font-sans text-[11px] font-bold tracking-[0.25em] text-[#3d3834] uppercase transition-all duration-300 hover:border-[#3a4d45]/40 hover:bg-[#3a4d45] hover:text-[#FFFAFA]"
-                          >
-                            Télécharger le 1er chapitre
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="14"
-                              height="14"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                            >
-                              <path d="M12 3v12" />
-                              <path d="m7 10 5 5 5-5" />
-                              <path d="M5 21h14" />
-                            </svg>
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })
+            orderedBooks.map((book, index) => (
+              <BookCard
+                book={book}
+                variant="catalog"
+                index={index}
+                headingLevel="h2"
+              />
+            ))
           }
         </div>
       </div>

@@ -34,9 +34,9 @@ type CacheEntry = {
 const fallbackCampaign: UluleCampaignCard = {
   label: "Dernière campagne",
   title: "Fous-Papillons",
-  subtitle: "Edition collector, visuels exclusifs et contenus de campagne.",
+  subtitle: "Édition collector, visuels exclusifs et contenus de campagne.",
   description:
-    "Un bandeau pense comme une vitrine de campagne: couverture, atmosphere, bonus editoriaux et pieces visuelles creees pour porter le projet.",
+    "Un bandeau pensé comme une vitrine de campagne : couverture, atmosphère, bonus éditoriaux et pièces visuelles créées pour porter le projet.",
   primaryHref: "/galerie",
   primaryLabel: "Voir les visuels",
   coverSrc: "/assets/covers/fous-papillons-cover.webp",
@@ -44,7 +44,7 @@ const fallbackCampaign: UluleCampaignCard = {
   detailSrc: "/assets/gallery/fous-papillons--esther.webp",
   detailAlt: "Visuel de campagne Fous-Papillons",
   stats: [
-    { value: "Collector", label: "Edition mise en avant" },
+    { value: "Collector", label: "Édition mise en avant" },
     { value: "Bonus", label: "Signets et contenus exclusifs" },
     { value: "Visuels", label: "Campagne et communication" },
   ],
@@ -181,7 +181,7 @@ const formatRemainingTime = (rawDate: string | undefined) => {
   const diff = endDate.getTime() - Date.now();
 
   if (diff <= 0) {
-    return { value: "Cloturee", label: "Campagne" };
+    return { value: "Clôturée", label: "Campagne" };
   }
 
   const days = Math.max(1, Math.ceil(diff / (1000 * 60 * 60 * 24)));
@@ -278,9 +278,9 @@ const buildCampaignFromProject = (project: Record<string, any>, availableBooks: 
     strippedDescription
       ? strippedDescription
       : [
-          percent > 0 ? `Finance a ${Math.round(percent)}%` : undefined,
+          percent > 0 ? `Financé à ${Math.round(percent)}%` : undefined,
           supportersCount > 0 ? `${formatNumber(supportersCount)} contributeurs` : undefined,
-          endDateLabel ? `cloturee le ${endDateLabel}` : undefined,
+          endDateLabel ? `clôturée le ${endDateLabel}` : undefined,
         ]
           .filter(Boolean)
           .join(", "),

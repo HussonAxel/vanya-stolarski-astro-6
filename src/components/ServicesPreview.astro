@@ -1,0 +1,104 @@
+---
+import { Image } from "astro:assets";
+import { getImageDimensions } from "../lib/image-dimensions";
+import Badge from "./ui/Badge.astro";
+import Button from "./ui/Button.astro";
+import Card from "./ui/Card.astro";
+import Icon from "./ui/Icon.astro";
+
+const highlights = [
+  {
+    eyebrow: "Couvertures",
+    title: "Couvertures & éditions deluxe",
+    text: "Direction artistique et couvertures sur mesure pour romans fantasy, romantasy et historiques.",
+    image: "/assets/services/couvertures/cover-2.webp",
+    alt: "Exemple de couverture illustrée par Vanya Stolarski",
+  },
+  {
+    eyebrow: "Finitions",
+    title: "Jaspages & pages de garde",
+    text: "Motifs illustrés pensés pour sublimer l’objet livre en édition reliée ou collector.",
+    image: "/assets/services/pagedegarde/pdg2.webp",
+    alt: "Exemple de page de garde illustrée par Vanya Stolarski",
+  },
+  {
+    eyebrow: "Univers",
+    title: "Cartographie & illustrations",
+    text: "Cartes de mondes, en-têtes de chapitres et portraits de personnages cohérents avec le récit.",
+    image: "/assets/services/maps/maps-three.webp",
+    alt: "Exemple de carte fantastique réalisée par Vanya Stolarski",
+  },
+];
+---
+
+<section class="relative overflow-hidden bg-paper px-6 py-22 text-ink">
+  <div class="site-shell space-y-12">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div class="max-w-2xl space-y-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="h-px w-10 bg-ink/40" aria-hidden="true"></span>
+          <Badge variant="outline" size="md">Illustration & Atelier</Badge>
+        </div>
+        <h2 class="font-serif text-4xl leading-tight text-ink text-balance md:text-5xl">
+          Prestations d’illustration pour l’objet livre
+        </h2>
+        <p class="font-sans text-base leading-relaxed text-ink/75">
+          En parallèle de l’écriture, j’accompagne auteurs et maisons d’édition sur leurs couvertures, jaspages, pages de garde, cartes et illustrations.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <Button href="/tarifs" variant="ink" size="lg">
+          Prestations & tarifs
+          <Icon name="arrow-right" size={14} />
+        </Button>
+        <Button href="/galerie" variant="secondary" size="lg">
+          Voir la galerie
+        </Button>
+      </div>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-3">
+      {highlights.map((item) => {
+        const dims = getImageDimensions(item.image);
+        return (
+          <Card
+            as="article"
+            surface="warm"
+            padding="none"
+            interactive
+            class="fade-up group flex h-full flex-col overflow-hidden"
+          >
+            <a href="/tarifs" class="block overflow-hidden bg-paper-soft p-3">
+              <div class="aspect-[4/3] overflow-hidden rounded-md bg-paper">
+                <Image
+                  src={item.image}
+                  alt={item.alt}
+                  width={dims.width}
+                  height={dims.height}
+                  loading="lazy"
+                  decoding="async"
+                  sizes="(min-width: 768px) 30vw, 95vw"
+                  class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+              </div>
+            </a>
+            <div class="flex flex-1 flex-col gap-3 p-6">
+              <p class="font-sans text-[10px] font-bold tracking-[0.26em] text-forest uppercase">
+                {item.eyebrow}
+              </p>
+              <h3 class="font-serif text-2xl leading-tight text-ink">
+                <a href="/tarifs" class="transition-colors hover:text-forest">
+                  {item.title}
+                </a>
+              </h3>
+              <p class="font-sans text-sm leading-relaxed text-ink/75">
+                {item.text}
+              </p>
+            </div>
+          </Card>
+        );
+      })}
+    </div>
+  </div>
+</section>

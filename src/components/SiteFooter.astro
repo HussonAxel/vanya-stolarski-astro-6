@@ -1,0 +1,131 @@
+---
+import Icon from "./ui/Icon.astro";
+
+const bookLinks = [
+  { label: "Accueil", href: "/" },
+  { label: "Romans & bibliothèque", href: "/livres" },
+  { label: "Avis de lecture", href: "/reviews" },
+  { label: "Citations & extraits", href: "/citations" },
+  { label: "Galerie des univers", href: "/galerie" },
+];
+
+const studioLinks = [
+  { label: "Illustration & tarifs", href: "/tarifs" },
+  { label: "Cartes Coll'Libris", href: "/coll-libris" },
+  { label: "Boutique SumUp", href: "https://vanyastolarski.sumupstore.com/", external: true },
+  { label: "Campagnes Ulule", href: "https://fr.ulule.com/users/vanya-stolarski/#/projects/online/", external: true },
+];
+
+const socials = [
+  { label: "Instagram", icon: "instagram" as const, href: "https://www.instagram.com/vanyastolar.auteure/" },
+  { label: "TikTok", icon: "tiktok" as const, href: "https://www.tiktok.com/@vanyastolar.auteure" },
+  { label: "Ulule", icon: "ulule" as const, href: "https://fr.ulule.com/users/vanya-stolarski/#/projects/online/" },
+];
+---
+
+<footer class="border-t border-paper/12 bg-ink px-6 py-16 text-paper">
+  <div class="site-shell">
+    <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+      <div class="space-y-5">
+        <a href="/" class="inline-flex items-center gap-3 text-paper">
+          <span class="flex h-11 w-11 items-center justify-center rounded-full bg-paper font-serif text-xl text-ink">
+            VS
+          </span>
+          <span>
+            <span class="block font-sans text-[11px] font-bold tracking-[0.26em] uppercase">
+              Vanya Stolarski
+            </span>
+            <span class="block font-sans text-[10px] tracking-[0.2em] text-paper/65 uppercase">
+              Autrice & Illustratrice
+            </span>
+          </span>
+        </a>
+        <p class="max-w-sm font-sans text-sm leading-relaxed text-paper/75">
+          Romans fantastiques, romantasy et historiques en éditions soignées, et créations d’illustration éditoriale pour l’objet livre.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          {socials.map((item) => (
+            <a
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Ouvrir ${item.label}`}
+              class="inline-flex items-center gap-2 rounded-md border border-paper/16 bg-paper/6 px-3.5 py-2 font-sans text-[10px] font-bold tracking-[0.18em] text-paper/85 uppercase transition-colors hover:border-paper hover:bg-paper hover:text-ink"
+            >
+              <Icon name={item.icon} size={14} />
+              {item.label}
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <nav aria-label="Romans et lectures" class="space-y-4">
+        <p class="font-sans text-[10px] font-bold tracking-[0.28em] text-sage uppercase">
+          Autrice
+        </p>
+        <ul class="space-y-2.5 font-sans text-sm text-paper/80">
+          {bookLinks.map((link) => (
+            <li>
+              <a href={link.href} class="transition-colors hover:text-paper hover:underline underline-offset-4">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <nav aria-label="Illustration et boutique" class="space-y-4">
+        <p class="font-sans text-[10px] font-bold tracking-[0.28em] text-sage uppercase">
+          Atelier & Boutique
+        </p>
+        <ul class="space-y-2.5 font-sans text-sm text-paper/80">
+          {studioLinks.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                target={link.external ? "_blank" : undefined}
+                rel={link.external ? "noopener noreferrer" : undefined}
+                class="inline-flex items-center gap-1.5 transition-colors hover:text-paper hover:underline underline-offset-4"
+              >
+                {link.label}
+                {link.external && <Icon name="arrow-up-right" size={12} class="opacity-70" />}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="space-y-4">
+        <p class="font-sans text-[10px] font-bold tracking-[0.28em] text-sage uppercase">
+          Contact & Devis
+        </p>
+        <div class="space-y-2.5 font-sans text-sm text-paper/80">
+          <p>
+            <a
+              href="mailto:vanya.stolarski@gmail.com"
+              class="transition-colors hover:text-paper underline underline-offset-4"
+            >
+              vanya.stolarski@gmail.com
+            </a>
+          </p>
+          <p>
+            <a
+              href="https://www.instagram.com/vanyastolar.auteure/"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-contact-instagram
+              class="transition-colors hover:text-paper underline underline-offset-4"
+            >
+              @vanyastolar.auteure
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col gap-3 border-t border-paper/12 pt-6 font-sans text-xs text-paper/60 sm:flex-row sm:items-center sm:justify-between">
+      <p>© {new Date().getFullYear()} Vanya Stolarski — Tous droits réservés.</p>
+      <p>Romans, univers illustrés & direction artistique éditoriale.</p>
+    </div>
+  </div>
+</footer>

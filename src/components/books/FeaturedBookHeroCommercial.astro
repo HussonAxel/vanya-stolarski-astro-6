@@ -1,11 +1,11 @@
 ---
-import type { Book } from "../data/books";
-import { getLatestBookContent } from "../lib/content";
+import type { Book } from "../../data/books";
+import { getLatestBookContent } from "../../lib/content";
 import BookMediaGallery from "./BookMediaGallery.astro";
-import Badge from "./ui/Badge.astro";
-import Button from "./ui/Button.astro";
-import Card from "./ui/Card.astro";
-import Icon from "./ui/Icon.astro";
+import Badge from "../ui/Badge.astro";
+import Button from "../ui/Button.astro";
+import Card from "../ui/Card.astro";
+import Icon from "../ui/Icon.astro";
 import {
   getBookFormat,
   getBookGenres,
@@ -21,7 +21,7 @@ import {
   getBookTome,
   getFeaturedBlock,
   getFeaturedGalleryItems,
-} from "../lib/books";
+} from "../../lib/books";
 
 interface Props {
   book?: Book;

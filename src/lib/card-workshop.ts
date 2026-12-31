@@ -1,15 +1,15 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { createBookFoilMaterial, setBookFoilPointer } from "./card-effects/bookFoilMaterial";
-import { createAutoFoilMask, createProceduralEffectTextures } from "./card-effects/effectTextures";
+import { createBookFoilMaterial, setBookFoilPointer } from "./card-effects/book-foil-material";
+import { createAutoFoilMask, createProceduralEffectTextures } from "./card-effects/effect-textures";
 import {
   createPokeboxIllustrationRareMaterial,
   setPokeboxIllustrationRarePointer,
-} from "./card-effects/pokeboxIllustrationRareMaterial";
+} from "./card-effects/pokebox-illustration-rare-material";
 import {
   createPokeboxSpecialIllustrationMaterial,
   setPokeboxSpecialIllustrationPointer,
-} from "./card-effects/pokeboxSpecialIllustrationMaterial";
+} from "./card-effects/pokebox-special-illustration-material";
 
 export async function initializeCardWorkshop() {
   const canvas = document.querySelector("#card-canvas");

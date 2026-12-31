@@ -1,10 +1,10 @@
 ---
-import type { Book } from "../data/books";
-import { getBooksContent } from "../lib/content";
-import { sortBooks } from "../lib/books";
+import type { Book } from "../../data/books";
+import { getBooksContent } from "../../lib/content";
+import { sortBooks } from "../../lib/books";
 import BookCard from "./BookCard.astro";
-import Button from "./ui/Button.astro";
-import Icon from "./ui/Icon.astro";
+import Button from "../ui/Button.astro";
+import Icon from "../ui/Icon.astro";
 
 interface Props {
   books?: Book[];

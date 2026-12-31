@@ -43,7 +43,7 @@ test(`the importer bounds uploads and completes (429: ${rateLimited})`, async ()
     '../src/data/citations': { citations: [] },
     '../src/data/gallery': { galleryItems: Array.from({ length: 60 }, (_, i) => ({ image: `/image-${i}.webp` })) },
   };
-  const source = ts.transpileModule(readFileSync(new URL('./import-content.ts', import.meta.url), 'utf8'), {
+  const source = ts.transpileModule(readFileSync(new URL('../../scripts/import-content.ts', import.meta.url), 'utf8'), {
     compilerOptions: { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext },
   }).outputText;
   const module = new SourceTextModule(source, { context });

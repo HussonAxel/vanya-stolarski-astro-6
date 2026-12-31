@@ -5,7 +5,7 @@ const customEvents = import.meta.env.PUBLIC_VERCEL_ANALYTICS_CUSTOM_EVENTS === '
 ---
 <span hidden data-site-analytics data-enabled={enabled} data-custom-events={customEvents}></span>
 <script>
-  import { conversionForLink } from '../lib/conversion-events';
+  import { conversionForLink } from '../../lib/conversion-events';
   const config = document.querySelector<HTMLElement>('[data-site-analytics]');
   if (config?.dataset.enabled === 'true' && import.meta.env.PROD && location.hostname === 'www.vanyastolarski.fr') {
     import('@vercel/analytics').then(({ inject, track }) => {

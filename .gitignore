@@ -28,3 +28,9 @@ pnpm-debug.log*
 tmp/
 test-results/
 playwright-report/
+
+# local work, reports & prototypes
+.image-work/
+reports/
+prototype-*/
+package-lock.json

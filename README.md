@@ -14,6 +14,32 @@ Utiliser Node.js 24 (`.nvmrc`) et pnpm 11.9.0. `pnpm-lock.yaml` est le seul fich
 | `pnpm preview` | Ouvre un aperçu local de la production |
 | `pnpm sanity:import` | Importe les constantes et images actuelles dans Sanity |
 | `pnpm sanity:typegen` | Extrait le schéma et génère les types Sanity |
+| `pnpm test:unit` | Lance les tests unitaires hors-ligne (`tests/unit/`) |
+
+## Architecture et conventions
+
+```text
+src/
+├── components/
+│   ├── books/        # Composants dédiés aux livres et galeries livres
+│   ├── home/         # Sections homepage et services (Hero, Reviews, Newsletter, Services)
+│   ├── layout/       # En-tête SEO, analytics, footer
+│   └── ui/           # Primitives UI réutilisables (Badge, Button, Card, Icon, Modal, PageHero)
+├── data/             # Données locales / fallback Sanity (kebab-case)
+├── layouts/          # Layouts Astro (PascalCase)
+├── lib/              # Utilitaires métier et WebGL (kebab-case strict)
+├── pages/            # Routes Astro et endpoints API (kebab-case)
+├── sanity/           # Schémas Sanity (`schemaTypes/`) et types générés (`types.ts`)
+└── styles/           # Styles globaux
+tests/
+├── unit/             # Tests unitaires hors-ligne (`*.test.*`)
+├── integration/      # Tests nécessitant le serveur local
+└── browser/          # Tests E2E Playwright
+scripts/              # Scripts CLI d'import / maintenance uniquement
+```
+
+- **Nommage** : `PascalCase.astro` pour les composants et layouts ; `kebab-case` strict (sans espaces, accents ni underscores) pour les modules TS/JS, dossiers, routes et assets.
+- **Racine propre** : ne jamais commiter de prototypes (`prototype-*/`), rapports (`reports/`), fichiers de travail (`.image-work/`) ni de `package-lock.json`.
 
 ## Sanity CMS
 

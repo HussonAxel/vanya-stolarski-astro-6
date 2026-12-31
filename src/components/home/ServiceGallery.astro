@@ -1,8 +1,8 @@
 ---
-import type { Service } from "../data/services";
-import { getImageDimensions } from "../lib/image-dimensions";
-import { sizedImageUrl } from "../lib/image-url";
-import Icon from "./ui/Icon.astro";
+import type { Service } from "../../data/services";
+import { getImageDimensions } from "../../lib/image-dimensions";
+import { sizedImageUrl } from "../../lib/image-url";
+import Icon from "../ui/Icon.astro";
 
 interface Props { service: Service }
 const { service } = Astro.props;

@@ -1,9 +1,9 @@
 ---
 import { Image } from "astro:assets";
-import type { BookGalleryItem } from "../data/books";
-import { getImageDimensions, shouldContainCover } from "../lib/image-dimensions";
-import Badge from "./ui/Badge.astro";
-import Icon from "./ui/Icon.astro";
+import type { BookGalleryItem } from "../../data/books";
+import { getImageDimensions, shouldContainCover } from "../../lib/image-dimensions";
+import Badge from "../ui/Badge.astro";
+import Icon from "../ui/Icon.astro";
 
 interface Props {
   items: BookGalleryItem[];

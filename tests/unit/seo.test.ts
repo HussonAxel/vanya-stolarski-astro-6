@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { books } from '../src/data/books';
-import { bookDescription, bookSeoTitle, bookStructuredData, canonicalUrl, excerpt, normalizeIsbn, serializeJsonLd } from '../src/lib/seo';
+import { books } from '../../src/data/books';
+import { bookDescription, bookSeoTitle, bookStructuredData, canonicalUrl, excerpt, normalizeIsbn, serializeJsonLd } from '../../src/lib/seo';
 
 test('canonical URLs use the official origin and discard tracking and trailing slashes', () => {
   assert.equal(canonicalUrl('/livres/?utm_source=test#cover'), 'https://www.vanyastolarski.fr/livres');

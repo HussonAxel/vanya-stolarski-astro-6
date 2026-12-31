@@ -8,7 +8,7 @@ export default defineCliConfig({
   typegen: {
     path: "./src/**/*.{ts,tsx}",
     schema: "schema.json",
-    generates: "./src/sanity.types.ts",
+    generates: "./src/sanity/types.ts",
     overloadClientMethods: true,
   },
 });

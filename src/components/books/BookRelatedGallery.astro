@@ -1,9 +1,9 @@
 ---
 import { Image } from "astro:assets";
-import { getImageDimensions } from "../lib/image-dimensions";
-import { sizedImageUrl } from "../lib/image-url";
-import type { GalleryItemViewModel } from "../lib/books";
-import LightboxModal from "./ui/LightboxModal.astro";
+import { getImageDimensions } from "../../lib/image-dimensions";
+import { sizedImageUrl } from "../../lib/image-url";
+import type { GalleryItemViewModel } from "../../lib/books";
+import LightboxModal from "../ui/LightboxModal.astro";
 
 interface Props {
   items: GalleryItemViewModel[];

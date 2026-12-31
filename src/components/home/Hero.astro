@@ -1,8 +1,8 @@
 ---
 import { Image } from "astro:assets";
-import { getUluleFallbackCampaign } from "../lib/ulule";
-import { getImageDimensions } from "../lib/image-dimensions";
-import Icon, { type IconName } from "./ui/Icon.astro";
+import { getUluleFallbackCampaign } from "../../lib/ulule";
+import { getImageDimensions } from "../../lib/image-dimensions";
+import Icon, { type IconName } from "../ui/Icon.astro";
 
 const currentPath = Astro.url.pathname;
 const fallbackCampaign = getUluleFallbackCampaign();

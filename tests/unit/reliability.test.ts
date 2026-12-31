@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { reviews, amazonReviewSources } from '../src/data/reviews';
-import { isVerifiedAmazonReview, mergeVerifiedReviews } from '../src/lib/reviews';
-import { conversionForLink } from '../src/lib/conversion-events';
+import { reviews, amazonReviewSources } from '../../src/data/reviews';
+import { isVerifiedAmazonReview, mergeVerifiedReviews } from '../../src/lib/reviews';
+import { conversionForLink } from '../../src/lib/conversion-events';
 
 test('unverified CMS reviews cannot restore invented ratings or attribution', () => {
   const unverified = { ...reviews[0], rating: undefined, author: 'Vanya Stolarski', sourceVerifiedAt: undefined };

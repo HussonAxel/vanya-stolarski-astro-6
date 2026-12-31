@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import type { Book } from "../data/books";
+import type { Book } from "../../data/books";
 import {
   getBookChapterOneHref,
   getBookCoverGalleryItems,
@@ -14,13 +14,13 @@ import {
   getBookTitle,
   getBookTome,
   getPrimaryStoreLink,
-} from "../lib/books";
-import { getImageDimensions, shouldContainCover } from "../lib/image-dimensions";
+} from "../../lib/books";
+import { getImageDimensions, shouldContainCover } from "../../lib/image-dimensions";
 import BookMediaGallery from "./BookMediaGallery.astro";
-import Badge from "./ui/Badge.astro";
-import Button from "./ui/Button.astro";
-import Card from "./ui/Card.astro";
-import Icon from "./ui/Icon.astro";
+import Badge from "../ui/Badge.astro";
+import Button from "../ui/Button.astro";
+import Card from "../ui/Card.astro";
+import Icon from "../ui/Icon.astro";
 
 interface Props {
   book: Book;

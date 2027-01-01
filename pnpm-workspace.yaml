@@ -1,10 +1,17 @@
 allowBuilds:
   esbuild: true
   sharp: true
-# Security fixes for versions pinned by transitive dependencies. Keep their majors.
+# Security fixes for versions pinned by transitive dependencies.
+# Keep majors when a patched release exists on the same major; otherwise bump.
 overrides:
   'path-to-regexp@6.1.0': '6.3.0'
   'js-yaml@3.13.1': '^3.15.2'
   'smol-toml@1.5.2': '^1.9.1'
   'undici@7.29.1': '^7.30.1'
   'zod@4.1.11': '^4.6.7'
+  'tar@7.5.24': '^8.2.3'
+  'domutils@3.2.2': '^4.1.2'
+  'ws@8.23.1': '^8.23.4'
+  'css-what@7.0.0': '^8.1.0'
+  'glob@14.0.9': '^15.0.14'
+  'minimatch@10.2.6': '^11.0.31'
